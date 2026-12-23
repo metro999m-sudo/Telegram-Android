@@ -94,20 +94,28 @@ jobs:
           key: gradle-${{ hashFiles('**/*.gradle', 'gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: gradle-
 
+      - name: Rename app to ZGRAM
+        run: |
+          sed -i -E 's|(<string name="AppName">)[^<]*(</string>)|\1ZGRAM\2|' TMessagesProj/src/main/res/values*/strings.xml
+          grep -h 'name="AppName"' TMessagesProj/src/main/res/values/strings.xml TMessagesProj/src/main/res/values-ar/strings.xml
+
       - name: Build release APK (afat flavor)
         run: |
           chmod +x gradlew
           ./gradlew :TMessagesProj_App:assembleAfatRelease \
-            -Pandroid.injected.build.abi=arm64-v8a \
-            --stacktrace
+              --stacktrace
 
       - name: Collect APK
         run: |
           mkdir -p out
-          cp -v TMessagesProj_App/build/intermediates/apk/afat/release/app.apk out/ZGRAM.apk
+          find TMessagesProj_App/build -name '*.apk' -print
+          APK=$(find TMessagesProj_App/build/outputs -name '*.apk' | head -1)
+          test -n "$APK" || APK=TMessagesProj_App/build/intermediates/apk/afat/release/app.apk
+          cp -v "$APK" out/ZGRAM.apk
           ls -lh out/
-          $ANDROID_HOME/build-tools/36.0.0/apksigner verify --print-certs out/ZGRAM.apk
-          $ANDROID_HOME/build-tools/36.0.0/aapt dump badging out/ZGRAM.apk | head -3
+          $ANDROID_HOME/build-tools/36.0.0/zipalign -c -v 4 out/ZGRAM.apk | tail -2
+          $ANDROID_HOME/build-tools/36.0.0/apksigner verify --print-certs out/ZGRAM.apk | head -2
+          $ANDROID_HOME/build-tools/36.0.0/aapt dump badging out/ZGRAM.apk | grep -E "^package|application-label:|native-code"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
