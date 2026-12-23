@@ -104,16 +104,15 @@ jobs:
       - name: Collect APK
         run: |
           mkdir -p out
-          find . \( -name '*.apk' -o -name '*.aab' \) -print
-          find . \( -name '*.apk' -o -name '*.aab' \) -exec cp -v {} out/ \;
+          cp -v TMessagesProj_App/build/intermediates/apk/afat/release/app.apk out/ZGRAM.apk
           ls -lh out/
+          $ANDROID_HOME/build-tools/36.0.0/apksigner verify --print-certs out/ZGRAM.apk
+          $ANDROID_HOME/build-tools/36.0.0/aapt dump badging out/ZGRAM.apk | head -3
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: ZGRAM-arm64-release
-          path: |
-            out/*.apk
-            out/*.aab
+          path: out/ZGRAM.apk
           if-no-files-found: error
           retention-days: 30
