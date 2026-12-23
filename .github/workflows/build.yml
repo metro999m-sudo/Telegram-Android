@@ -106,3 +106,11 @@ jobs:
           mkdir -p out
           find . -path '*/build/outputs/*' -name '*.apk' -exec cp -v {} out/ \;
           ls -lh out/
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZGRAM-arm64-release
+          path: out/*.apk
+          if-no-files-found: error
+          retention-days: 30
