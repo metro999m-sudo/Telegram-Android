@@ -104,5 +104,5 @@ jobs:
       - name: Collect APK
         run: |
           mkdir -p out
-          find TMessagesProj_App/build/outputs/apk -name '*.apk' -exec cp -v {} out/ \;
+          find . -path '*/build/outputs/*' -name '*.apk' -exec cp -v {} out/ \;
           ls -lh out/
