@@ -57,9 +57,16 @@ jobs:
       - name: Decode keystore from secret
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           test -n "$KEYSTORE_BASE64" || { echo "::error::KEYSTORE_BASE64 secret missing"; exit 1; }
-          echo "$KEYSTORE_BASE64" | base64 -d > TMessagesProj/config/release.keystore
+          echo "$KEYSTORE_BASE64" | base64 -d > TMessagesProj/config/release.p12
+          keytool -importkeystore -noprompt \
+            -srckeystore TMessagesProj/config/release.p12 -srcstoretype PKCS12 \
+            -srcstorepass "$KEYSTORE_PASSWORD" \
+            -destkeystore TMessagesProj/config/release.keystore -deststoretype JKS \
+            -deststorepass "$KEYSTORE_PASSWORD" -destkeypass "$KEY_PASSWORD"
           ls -l TMessagesProj/config/release.keystore
 
       - name: Write signing + package into gradle.properties
