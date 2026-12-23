@@ -11,7 +11,7 @@ on:
       - '**.md'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -113,6 +113,14 @@ jobs:
           rm -f TMessagesProj/src/main/res/mipmap-anydpi-v26/ic_launcher.xml TMessagesProj/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
           ls -l TMessagesProj/src/main/res/mipmap-xxxhdpi/
 
+      - name: Add ZGRAM in-app update
+        run: |
+          curl -sL -o TMessagesProj/src/main/java/org/telegram/messenger/ZgramUpdate.java "https://muse.ai/files/1453529294499794/1421198693233838/n3dsoeiaoybxbrwxsni8tuck/ZgramUpdate.java"
+          sed -i "s/__BUILD_NUMBER__/${{ github.run_number }}/" TMessagesProj/src/main/java/org/telegram/messenger/ZgramUpdate.java
+          sed -i 's|instance = this;|instance = this;\n        org.telegram.messenger.ZgramUpdate.check(this);|' TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
+          grep -n "ZgramUpdate" TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
+          sed -i '0,/<uses-permission/s|<uses-permission|<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n    <uses-permission|' TMessagesProj/config/debug/AndroidManifest_SDK23.xml
+          grep -c REQUEST_INSTALL_PACKAGES TMessagesProj/config/debug/AndroidManifest_SDK23.xml || true
       - name: Build release APK (afat flavor)
         run: |
           chmod +x gradlew
@@ -139,3 +147,8 @@ jobs:
           path: out/ZGRAM.apk
           if-no-files-found: error
           retention-days: 30
+      - name: Publish update release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "zgram-${{ github.run_number }}" out/ZGRAM.apk --title "ZGRAM ${{ github.run_number }}" --notes "ZGRAM update" || gh release upload "zgram-${{ github.run_number }}" out/ZGRAM.apk --clobber
