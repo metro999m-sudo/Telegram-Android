@@ -35,6 +35,7 @@ jobs:
 
       - name: Install SDK 36, build-tools, NDK, CMake
         run: |
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/tools/bin:$PATH"
           yes | sdkmanager --licenses > /dev/null || true
           sdkmanager --install \
             "platforms;android-36" \
