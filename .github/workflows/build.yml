@@ -98,19 +98,34 @@ jobs:
         run: |
           sed -i -E 's|(<string name="AppName">)[^<]*(</string>)|\1ZGRAM\2|' TMessagesProj/src/main/res/values*/strings.xml
           grep -h 'name="AppName"' TMessagesProj/src/main/res/values/strings.xml TMessagesProj/src/main/res/values-ar/strings.xml
+          sed -i 's|applicationIdSuffix ".beta"|applicationIdSuffix ""|' TMessagesProj_App/build.gradle
+          curl -sL -o /tmp/zgram_icon.png "https://muse.ai/files/1453529294499794/1545865364024011/hw8vmpgcqw89yyn6n6pal3b7/59316_10_7i52.png"
+          pip install -q pillow
+          python3 - <<'PY'
+          from PIL import Image
+          im = Image.open('/tmp/zgram_icon.png').convert('RGB')
+          sizes = {'mdpi':48,'hdpi':72,'xhdpi':96,'xxhdpi':144,'xxxhdpi':192}
+          for d,s in sizes.items():
+              r = im.resize((s,s), Image.LANCZOS)
+              r.save(f'TMessagesProj/src/main/res/mipmap-{d}/ic_launcher.png')
+              r.save(f'TMessagesProj/src/main/res/mipmap-{d}/ic_launcher_round.png')
+          PY
+          rm -f TMessagesProj/src/main/res/mipmap-anydpi-v26/ic_launcher.xml TMessagesProj/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          ls -l TMessagesProj/src/main/res/mipmap-xxxhdpi/
 
       - name: Build release APK (afat flavor)
         run: |
           chmod +x gradlew
-          ./gradlew :TMessagesProj_App:assembleAfatRelease \
-              --stacktrace
+          ./gradlew :TMessagesProj_App:assembleAfatDebug \
+              -Pandroid.injected.build.abi=arm64-v8a \
+            --stacktrace
 
       - name: Collect APK
         run: |
           mkdir -p out
           find TMessagesProj_App/build -name '*.apk' -print
           APK=$(find TMessagesProj_App/build/outputs -name '*.apk' | head -1)
-          test -n "$APK" || APK=TMessagesProj_App/build/intermediates/apk/afat/release/app.apk
+          test -n "$APK" || APK=TMessagesProj_App/build/intermediates/apk/afat/debug/app.apk
           cp -v "$APK" out/ZGRAM.apk
           ls -lh out/
           $ANDROID_HOME/build-tools/36.0.0/zipalign -c -v 4 out/ZGRAM.apk | tail -2
