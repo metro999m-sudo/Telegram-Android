@@ -61,17 +61,12 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           test -n "$KEYSTORE_BASE64" || { echo "::error::KEYSTORE_BASE64 secret missing"; exit 1; }
-          echo "$KEYSTORE_BASE64" | base64 -d > TMessagesProj/config/release.p12
-          wc -c TMessagesProj/config/release.p12
-          sha256sum TMessagesProj/config/release.p12
+          echo "$KEYSTORE_BASE64" | base64 -d > TMessagesProj/config/release.keystore
+          wc -c TMessagesProj/config/release.keystore
+          sha256sum TMessagesProj/config/release.keystore
           echo "storepass_len=${#KEYSTORE_PASSWORD} keypass_len=${#KEY_PASSWORD} b64_len=${#KEYSTORE_BASE64}"
-          keytool -importkeystore -noprompt \
-            -srckeystore TMessagesProj/config/release.p12 -srcstoretype PKCS12 \
-            -srcstorepass "$KEYSTORE_PASSWORD" \
-            -destkeystore TMessagesProj/config/release.keystore -deststoretype JKS \
-            -deststorepass "$KEYSTORE_PASSWORD" -destkeypass "$KEY_PASSWORD"
-          ls -l TMessagesProj/config/release.keystore
-
+          sed -i 's|storeFile file("../TMessagesProj/config/release.keystore")|storeFile file("../TMessagesProj/config/release.keystore")\n            storeType "PKCS12"|' TMessagesProj_App/build.gradle
+          grep -A1 storeFile TMessagesProj_App/build.gradle
       - name: Write signing + package into gradle.properties
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
