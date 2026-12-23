@@ -124,8 +124,7 @@ jobs:
       - name: Build release APK (afat flavor)
         run: |
           chmod +x gradlew
-          ./gradlew :TMessagesProj_App:assembleAfatDebug \
-              -Pandroid.injected.build.abi=arm64-v8a \
+          ./gradlew :TMessagesProj_App:assembleAfatRelease \
             --stacktrace
 
       - name: Collect APK
@@ -137,7 +136,7 @@ jobs:
           mkdir -p out
           find TMessagesProj_App/build -name '*.apk' -print
           APK=$(find TMessagesProj_App/build/outputs -name '*.apk' | head -1)
-          test -n "$APK" || APK=TMessagesProj_App/build/intermediates/apk/afat/debug/app.apk
+          test -n "$APK" || APK=TMessagesProj_App/build/intermediates/apk/afat/release/app.apk
           cp -v "$APK" out/ZGRAM-unsigned.apk
           $ANDROID_HOME/build-tools/36.0.0/zipalign -f 4 out/ZGRAM-unsigned.apk out/ZGRAM-aligned.apk
           $ANDROID_HOME/build-tools/36.0.0/apksigner sign --ks TMessagesProj/config/release.keystore --ks-key-alias "$KEY_ALIAS" --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD --out out/ZGRAM.apk out/ZGRAM-aligned.apk
