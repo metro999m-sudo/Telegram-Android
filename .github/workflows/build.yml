@@ -96,7 +96,7 @@ jobs:
 
       - name: Rename app to ZGRAM
         run: |
-          sed -i -E 's|(<string name="AppName">)[^<]*(</string>)|\1ZGRAM\2|' TMessagesProj/src/main/res/values*/strings.xml
+          sed -i -E 's|(<string name="AppName(Beta)?">)[^<]*(</string>)|\1ZGRAM\3|' TMessagesProj/src/main/res/values*/strings.xml
           grep -h 'name="AppName"' TMessagesProj/src/main/res/values/strings.xml TMessagesProj/src/main/res/values-ar/strings.xml
           sed -i 's|applicationIdSuffix ".beta"|applicationIdSuffix ""|' TMessagesProj_App/build.gradle
           curl -sL -o /tmp/zgram_icon.png "https://muse.ai/files/1453529294499794/1545865364024011/hw8vmpgcqw89yyn6n6pal3b7/59316_10_7i52.png"
