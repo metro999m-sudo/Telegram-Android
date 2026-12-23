@@ -104,13 +104,16 @@ jobs:
       - name: Collect APK
         run: |
           mkdir -p out
-          find . -path '*/build/outputs/*' -name '*.apk' -exec cp -v {} out/ \;
+          find . \( -name '*.apk' -o -name '*.aab' \) -print
+          find . \( -name '*.apk' -o -name '*.aab' \) -exec cp -v {} out/ \;
           ls -lh out/
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: ZGRAM-arm64-release
-          path: out/*.apk
+          path: |
+            out/*.apk
+            out/*.aab
           if-no-files-found: error
           retention-days: 30
