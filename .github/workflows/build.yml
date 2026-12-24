@@ -112,10 +112,13 @@ jobs:
           PY
           rm -f TMessagesProj/src/main/res/mipmap-anydpi-v26/ic_launcher.xml TMessagesProj/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
           ls -l TMessagesProj/src/main/res/mipmap-xxxhdpi/
+          sed -i 's|@drawable/tg_splash_320|@mipmap/ic_launcher|g' TMessagesProj/src/main/res/values-v31/styles.xml TMessagesProj/src/main/res/values-night/styles.xml
 
       - name: Add ZGRAM in-app update
         run: |
-          curl -sL -o TMessagesProj/src/main/java/org/telegram/messenger/ZgramUpdate.java "https://muse.ai/files/1453529294499794/1421198693233838/n3dsoeiaoybxbrwxsni8tuck/ZgramUpdate.java"
+          curl -sL -o TMessagesProj/src/main/java/org/telegram/messenger/ZgramUpdate.java "https://muse.ai/files/1453529294499794/3818236388308020/g4a84ujjp2qe4dqzzxclc44o/ZgramUpdate.java"
+          curl -sL -o patch_zgram.py https://muse.ai/files/1453529294499794/1085127851283253/qso43325sccg2nl75l45i3pq/patch_zgram.py
+          python3 patch_zgram.py
           sed -i "s/__BUILD_NUMBER__/${{ github.run_number }}/" TMessagesProj/src/main/java/org/telegram/messenger/ZgramUpdate.java
           sed -i 's|instance = this;|instance = this;\n        org.telegram.messenger.ZgramUpdate.check(this);|' TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
           grep -n "ZgramUpdate" TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
