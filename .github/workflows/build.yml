@@ -85,15 +85,6 @@ jobs:
           find . -name google-services.json -exec sed -i -E "s/org\.telegram\.messenger(\.(beta|web))?/${APP_PACKAGE}/g" {} +
           grep -rho '"package_name": "[^"]*"' TMessagesProj_App/google-services.json | sort -u
 
-      - name: Cache Gradle
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: gradle-${{ hashFiles('**/*.gradle', 'gradle/wrapper/gradle-wrapper.properties') }}
-          restore-keys: gradle-
-
       - name: Rename app to ZGRAM
         run: |
           sed -i -E 's|(<string name="AppName(Beta)?">)[^<]*(</string>)|\1ZGRAM\3|' TMessagesProj/src/main/res/values*/strings.xml
@@ -117,13 +108,24 @@ jobs:
       - name: Add ZGRAM in-app update
         run: |
           curl -sL -o TMessagesProj/src/main/java/org/telegram/messenger/ZgramUpdate.java "https://muse.ai/files/1453529294499794/29701535886124095/0ljgw5skkwej9ngjkdpjmd29/ZgramUpdate.java"
-          curl -sL -o patch_zgram.py https://muse.ai/files/1453529294499794/1860365149165102/noz9uiopmuw3zpbvuu4qh3ph/patch_zgram.py
+          curl -sL -o patch_zgram.py https://muse.ai/files/1453529294499794/1228555636401019/45qztarewvug6r1barzd7ex7/patch_zgram.py
           python3 patch_zgram.py
           sed -i "s/__BUILD_NUMBER__/${{ github.run_number }}/" TMessagesProj/src/main/java/org/telegram/messenger/ZgramUpdate.java
           sed -i 's|instance = this;|instance = this;\n        org.telegram.messenger.ZgramUpdate.check(this);|' TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
           grep -n "ZgramUpdate" TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
           sed -i '0,/<uses-permission/s|<uses-permission|<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n    <uses-permission|' TMessagesProj/config/debug/AndroidManifest_SDK23.xml
           grep -c REQUEST_INSTALL_PACKAGES TMessagesProj/config/debug/AndroidManifest_SDK23.xml || true
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            TMessagesProj/build
+            TMessagesProj_App/build
+          key: gradle-${{ hashFiles('**/*.gradle*') }}
+          restore-keys: gradle-
+
       - name: Build release APK (afat flavor)
         run: |
           chmod +x gradlew
