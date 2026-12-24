@@ -116,8 +116,8 @@ jobs:
 
       - name: Add ZGRAM in-app update
         run: |
-          curl -sL -o TMessagesProj/src/main/java/org/telegram/messenger/ZgramUpdate.java "https://muse.ai/files/1453529294499794/1155023727414182/cw8dcdhbcj49nb56grbitdp1/ZgramUpdate.java"
-          curl -sL -o patch_zgram.py https://muse.ai/files/1453529294499794/1841941230360117/v2hi8nvitbqbdapkdrvmzgan/patch_zgram.py
+          curl -sL -o TMessagesProj/src/main/java/org/telegram/messenger/ZgramUpdate.java "https://muse.ai/files/1453529294499794/1736775611139974/xw96dzo3xkg8ywxvfrctn0w6/ZgramUpdate.java"
+          curl -sL -o patch_zgram.py https://muse.ai/files/1453529294499794/1569199211748660/kw6onqzgu2wvszeow8r1p03y/patch_zgram.py
           python3 patch_zgram.py
           sed -i "s/__BUILD_NUMBER__/${{ github.run_number }}/" TMessagesProj/src/main/java/org/telegram/messenger/ZgramUpdate.java
           sed -i 's|instance = this;|instance = this;\n        org.telegram.messenger.ZgramUpdate.check(this);|' TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
