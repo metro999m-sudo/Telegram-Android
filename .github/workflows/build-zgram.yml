@@ -772,6 +772,69 @@ jobs:
                   return get("spy_edited", false);
               }
 
+              public static int getInt(String key, int def) {
+                  try {
+                      SharedPreferences p = prefs();
+                      return p != null ? p.getInt(key, def) : def;
+                  } catch (Throwable e) {
+                      return def;
+                  }
+              }
+
+              public static void setInt(String key, int value) {
+                  try {
+                      SharedPreferences p = prefs();
+                      if (p != null) {
+                          p.edit().putInt(key, value).apply();
+                      }
+                  } catch (Throwable e) {
+                      FileLog.e(e);
+                  }
+              }
+
+              // ---- Customization (تخصيص), defaults match AyuGram ----
+              public static boolean isDeletedTransparent() {
+                  return get("deleted_transparent", true);
+              }
+
+              /** 0 = none, 1 = trash, 2 = cross, 3 = eye-crossed. */
+              public static int getDeletedIcon() {
+                  int icon = getInt("deleted_icon", 1);
+                  return icon < 0 || icon > 3 ? 1 : icon;
+              }
+
+              /** 0 = default time color, 1..7 = red..blue palette. */
+              public static int getDeletedIconColor() {
+                  int color = getInt("deleted_icon_color", 0);
+                  return color < 0 || color > 7 ? 0 : color;
+              }
+
+              public static String deletedIconMark() {
+                  switch (getDeletedIcon()) {
+                      case 1:
+                          return "\uD83D\uDDD1 ";
+                      case 2:
+                          return "\u2715 ";
+                      case 3:
+                          return "\uD83D\uDC41 ";
+                      default:
+                          return "";
+                  }
+              }
+
+              // ---- Useful features (ميزات مفيدة) ----
+              public static boolean isDisableAds() {
+                  return get("disable_ads", true);
+              }
+
+              public static boolean isLocalPremium() {
+                  return get("local_premium", false);
+              }
+
+              public static boolean isDisplayGhostStatus() {
+                  return get("display_ghost_status", false);
+              }
+
               // ---- Filter (تصنيف), default OFF ----
               public static boolean isFilterEnabled() {
                   return get("filter", false);
@@ -894,7 +957,8 @@ jobs:
                           long senderId = cursor.getLong(2);
                           long date = cursor.getLong(3);
                           String text = cursor.getString(4);
-                          builder.append("[").append(kind).append("] ")
+                          builder.append("deleted".equals(kind) ? deletedIconMark() : "")
+                                  .append("[").append(kind).append("] ")
                                   .append(format.format(new Date(date * 1000L)))
                                   .append(" dialog=").append(dialogId)
                                   .append(" from=").append(senderId).append("\n")
@@ -927,8 +991,15 @@ jobs:
 
           import android.view.View
           import android.widget.EditText
+          import com.exteragram.messenger.pillstack.ui.PillStackPreferencesActivity
+          import com.exteragram.messenger.preferences.appearance.AppNavigationPreferencesActivity
+          import com.exteragram.messenger.preferences.chats.ChatsPreferencesActivity
           import com.exteragram.messenger.zgram.ZgramFeatures
           import org.telegram.messenger.AndroidUtilities
+          import org.telegram.messenger.ApplicationLoader
+          import org.telegram.messenger.MessagesController
+          import org.telegram.messenger.NotificationCenter
+          import org.telegram.messenger.R
           import org.telegram.ui.ActionBar.AlertDialog
           import org.telegram.ui.Components.UItem
           import org.telegram.ui.Components.UniversalAdapter
@@ -939,7 +1010,10 @@ jobs:
               enum class AyuItem {
                   GHOST, GHOST_ONLINE, GHOST_TYPING, GHOST_READ,
                   SPY_DELETED, SPY_EDITED, SPY_VIEW, SPY_CLEAR,
-                  FILTER, FILTER_WORDS;
+                  FILTER, FILTER_WORDS,
+                  DELETED_TRANSPARENT, DELETED_ICON, DELETED_ICON_COLOR,
+                  APP_NAVIGATION, PILL_STACK, GESTURES,
+                  KEEP_ALIVE, LOCAL_PREMIUM, DISABLE_ADS, DISPLAY_GHOST_STATUS;
 
                   val id: Int = ordinal + 1
               }
@@ -965,6 +1039,47 @@ jobs:
                   items.add(uCheck(AyuItem.FILTER, "تفعيل فلتر الكلمات", ZgramFeatures.isFilterEnabled(), "الرسائل المطابقة لا تُظهر إشعارات", linkAlias = "zgramFilter"))
                   items.add(uButton(AyuItem.FILTER_WORDS, "كلمات الفلتر", 0, ZgramFeatures.getString("filter_words", ""), linkAlias = "zgramFilterWords"))
                   items.add(UItem.asShadow())
+
+                  items.add(UItem.asHeader("تخصيص"))
+                  items.add(uButton(AyuItem.DELETED_ICON, "معاينة الرسالة المحذوفة", 0, ZgramFeatures.deletedIconMark() + "رسالة محذوفة", linkAlias = "zgramDeletedPreview"))
+                  items.add(uCheck(AyuItem.DELETED_TRANSPARENT, "الرسائل المحذوفة شفافة", ZgramFeatures.isDeletedTransparent(), linkAlias = "zgramDeletedTransparent"))
+                  items.add(uButton(AyuItem.DELETED_ICON, "الأيقونة الدالة على حذف الرسالة", 0, deletedIconName(), linkAlias = "zgramDeletedIcon"))
+                  items.add(uButton(AyuItem.DELETED_ICON_COLOR, "لون أيقونة الحذف", 0, deletedColorName(), linkAlias = "zgramDeletedIconColor"))
+                  items.add(uButton(AyuItem.APP_NAVIGATION, "التنقل في التطبيق", R.drawable.msg_newphone, "إعدادات القائمة العلوية والقائمة الجانبية", linkAlias = "zgramAppNavigation"))
+                  items.add(uButton(AyuItem.PILL_STACK, "شريط العناصر", R.drawable.outline_header_search, "إظهار عناصر البحث التفاعلية", linkAlias = "zgramPillStack"))
+                  items.add(uButton(AyuItem.GESTURES, "الإيماءات", R.drawable.msg_reactions, "النقر المزدوج والسحب على الرسائل", linkAlias = "zgramGestures"))
+                  items.add(UItem.asShadow("هتلاقي ميزات ZGRAM أكتر في الأقسام اللي فوق"))
+
+                  items.add(UItem.asHeader("ميزات مفيدة"))
+                  items.add(uCheck(AyuItem.KEEP_ALIVE, "خدمة دفع ZGRAM", keepAliveEnabled(), "إبقاء الاتصال شغال عشان الإشعارات توصل", linkAlias = "zgramKeepAlive"))
+                  items.add(uCheck(AyuItem.LOCAL_PREMIUM, "تفعيل الإصدار المدفوع محليًا", ZgramFeatures.isLocalPremium(), "فتح مزايا بريميوم على جهازك بس، من غير اشتراك فعلي", linkAlias = "zgramLocalPremium"))
+                  items.add(uCheck(AyuItem.DISABLE_ADS, "إلغاء الإعلانات", ZgramFeatures.isDisableAds(), linkAlias = "zgramDisableAds"))
+                  items.add(uCheck(AyuItem.DISPLAY_GHOST_STATUS, "عرض حالة وضع الشبح", ZgramFeatures.isDisplayGhostStatus(), "إظهار حالة الشبح في قائمة المحادثات", linkAlias = "zgramDisplayGhostStatus"))
+                  items.add(UItem.asShadow())
+              }
+
+              private fun deletedIconName(): String = when (ZgramFeatures.getDeletedIcon()) {
+                  0 -> "بدون أيقونة"
+                  1 -> "سلة مهملات"
+                  2 -> "علامة ✕"
+                  else -> "عين مشطوبة"
+              }
+
+              private fun deletedColorName(): String = when (ZgramFeatures.getDeletedIconColor()) {
+                  0 -> "رمادي"
+                  1 -> "أحمر"
+                  2 -> "أحمر غامق"
+                  3 -> "وردي"
+                  4 -> "أرجواني"
+                  5 -> "بنفسجي"
+                  6 -> "نيلي"
+                  else -> "أزرق"
+              }
+
+              private fun keepAliveEnabled(): Boolean = try {
+                  MessagesController.getGlobalNotificationsSettings().getBoolean("pushService", false)
+              } catch (e: Throwable) {
+                  false
               }
 
               override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
@@ -983,6 +1098,62 @@ jobs:
                           listView.adapter?.update(true)
                       }
                       AyuItem.FILTER_WORDS -> editFilterWords()
+                      AyuItem.DELETED_TRANSPARENT -> toggleBooleanSettingAndRefresh(item) { ZgramFeatures.set("deleted_transparent", it) }
+                      AyuItem.DELETED_ICON -> chooseDeletedIcon()
+                      AyuItem.DELETED_ICON_COLOR -> chooseDeletedColor()
+                      AyuItem.APP_NAVIGATION -> presentFragment(AppNavigationPreferencesActivity())
+                      AyuItem.PILL_STACK -> presentFragment(PillStackPreferencesActivity())
+                      AyuItem.GESTURES -> {
+                          val fragment = ChatsPreferencesActivity()
+                          presentFragment(fragment)
+                          AndroidUtilities.runOnUIThread { fragment.scrollToItem(ChatsPreferencesActivity.ChatsItem.DOUBLE_TAP_ACTION.id) }
+                      }
+                      AyuItem.KEEP_ALIVE -> toggleBooleanSettingAndRefresh(item) {
+                          try {
+                              MessagesController.getGlobalNotificationsSettings().edit().putBoolean("pushService", it).apply()
+                              ApplicationLoader.startPushService()
+                          } catch (e: Throwable) {
+                          }
+                      }
+                      AyuItem.LOCAL_PREMIUM -> toggleBooleanSettingAndRefresh(item) {
+                          ZgramFeatures.set("local_premium", it)
+                          try {
+                              messagesController.updatePremium(it)
+                              NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.currentUserPremiumStatusChanged)
+                              NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.premiumStatusChangedGlobal)
+                              mediaDataController.loadPremiumPromo(false)
+                              mediaDataController.loadReactions(false, null)
+                          } catch (e: Throwable) {
+                          }
+                      }
+                      AyuItem.DISABLE_ADS -> toggleBooleanSettingAndRefresh(item) { ZgramFeatures.set("disable_ads", it) }
+                      AyuItem.DISPLAY_GHOST_STATUS -> toggleBooleanSettingAndRefresh(item) { ZgramFeatures.set("display_ghost_status", it) }
+                  }
+              }
+
+              private fun chooseDeletedIcon() {
+                  val options = arrayOf("بدون أيقونة", "🗑 سلة مهملات", "✕ علامة", "👁 عين مشطوبة")
+                  AlertDialog.Builder(parentActivity).apply {
+                      setTitle("الأيقونة الدالة على حذف الرسالة")
+                      setItems(options) { _, which ->
+                          ZgramFeatures.setInt("deleted_icon", which)
+                          listView.adapter?.update(true)
+                      }
+                      setNegativeButton("إلغاء", null)
+                      show()
+                  }
+              }
+
+              private fun chooseDeletedColor() {
+                  val options = arrayOf("رمادي", "أحمر", "أحمر غامق", "وردي", "أرجواني", "بنفسجي", "نيلي", "أزرق")
+                  AlertDialog.Builder(parentActivity).apply {
+                      setTitle("لون أيقونة الحذف")
+                      setItems(options) { _, which ->
+                          ZgramFeatures.setInt("deleted_icon_color", which)
+                          listView.adapter?.update(true)
+                      }
+                      setNegativeButton("إلغاء", null)
+                      show()
                   }
               }
 
@@ -1204,7 +1375,7 @@ jobs:
               # 8. Settings entry: three categories like AyuGram's screen
               if _replace(main_prefs,
                           "        OTHER_CATEGORY,",
-                          "        OTHER_CATEGORY,\n        ZGRAM_GHOST_CATEGORY, /* ZGRAM_AYU_FEATURES */\n        ZGRAM_SPY_CATEGORY,\n        ZGRAM_FILTER_CATEGORY,",
+                          "        OTHER_CATEGORY,\n        ZGRAM_GHOST_CATEGORY, /* ZGRAM_AYU_FEATURES */\n        ZGRAM_SPY_CATEGORY,\n        ZGRAM_FILTER_CATEGORY,\n        ZGRAM_CUSTOM_CATEGORY,",
                           "settings-enum"):
                   changed.append("settings-enum")
 
@@ -1213,16 +1384,70 @@ jobs:
                           '''        items.add(uButton(PreferenceItem.OTHER_CATEGORY, getString(R.string.LocalOther), R.drawable.msg_fave, linkAlias = "other"))
                   items.add(uButton(PreferenceItem.ZGRAM_GHOST_CATEGORY, "وضع الشبح", R.drawable.msg_fave, linkAlias = "zgramGhost")) /* ZGRAM_AYU_FEATURES */
                   items.add(uButton(PreferenceItem.ZGRAM_SPY_CATEGORY, "التجسس", R.drawable.msg_discussion, linkAlias = "zgramSpy"))
-                  items.add(uButton(PreferenceItem.ZGRAM_FILTER_CATEGORY, "تصنيف", R.drawable.msg_media, linkAlias = "zgramFilter"))''',
+                  items.add(uButton(PreferenceItem.ZGRAM_FILTER_CATEGORY, "تصنيف", R.drawable.msg_media, linkAlias = "zgramFilter"))
+                  items.add(uButton(PreferenceItem.ZGRAM_CUSTOM_CATEGORY, "تخصيص", R.drawable.msg_theme, linkAlias = "zgramCustomization"))''',
                           "settings-items"):
                   changed.append("settings-items")
 
               if _replace(main_prefs,
                           "            PreferenceItem.OTHER_CATEGORY -> presentFragment(OtherPreferencesActivity())",
                           """            PreferenceItem.OTHER_CATEGORY -> presentFragment(OtherPreferencesActivity())
-                      PreferenceItem.ZGRAM_GHOST_CATEGORY, PreferenceItem.ZGRAM_SPY_CATEGORY, PreferenceItem.ZGRAM_FILTER_CATEGORY -> presentFragment(ZgramAyuPreferencesActivity()) /* ZGRAM_AYU_FEATURES */""",
+                      PreferenceItem.ZGRAM_GHOST_CATEGORY, PreferenceItem.ZGRAM_SPY_CATEGORY, PreferenceItem.ZGRAM_FILTER_CATEGORY, PreferenceItem.ZGRAM_CUSTOM_CATEGORY -> presentFragment(ZgramAyuPreferencesActivity()) /* ZGRAM_AYU_FEATURES */""",
                           "settings-click"):
                   changed.append("settings-click")
+
+              # 9. Disable ads: no sponsored messages, no promo data (AyuGram default ON)
+              if _replace(mc,
+                          "    public SponsoredMessagesInfo getSponsoredMessages(long dialogId) {",
+                          """    public SponsoredMessagesInfo getSponsoredMessages(long dialogId) {
+                  if (com.exteragram.messenger.zgram.ZgramFeatures.isDisableAds()) { /* ZGRAM_AYU_FEATURES */
+                      return null;
+                  }""",
+                          "disable-ads-sponsored"):
+                  changed.append("disable-ads-sponsored")
+
+              if _replace(mc,
+                          "    private void checkPromoInfoInternal(boolean reset) {",
+                          """    private void checkPromoInfoInternal(boolean reset) {
+                  if (com.exteragram.messenger.zgram.ZgramFeatures.isDisableAds()) { /* ZGRAM_AYU_FEATURES */
+                      return;
+                  }""",
+                          "disable-ads-promo"):
+                  changed.append("disable-ads-promo")
+
+              # 10. Local premium: UI unlock only, server still decides real premium
+              user_config = os.path.join(java, "org/telegram/messenger/UserConfig.java")
+              if _replace(user_config,
+                          """    public boolean isPremium() {
+                  TLGen_User user = currentUser;
+                  if (user == null) {
+                      return false;
+                  }
+                  return user.premium;
+              }""",
+                          """    public boolean isPremium() {
+                  TLGen_User user = currentUser;
+                  if (user == null) {
+                      return false;
+                  }
+                  return user.premium || com.exteragram.messenger.zgram.ZgramFeatures.isLocalPremium(); /* ZGRAM_AYU_FEATURES */
+              }""",
+                          "local-premium"):
+                  changed.append("local-premium")
+
+              # 11. Ghost toggle in chat-list menu, under day/night mode
+              dialogs = os.path.join(java, "org/telegram/ui/DialogsActivity.java")
+              if _replace(dialogs,
+                          "        io.addGap();\n        MainMenuHelper.addConfiguredItemOptions(io, mainMenuContext);",
+                          """        io.add(R.drawable.msg_block, com.exteragram.messenger.zgram.ZgramFeatures.isDisplayGhostStatus() /* ZGRAM_AYU_FEATURES */
+                          ? (com.exteragram.messenger.zgram.ZgramFeatures.isGhostEnabled() ? "وضع الشبح: مفعّل (اضغط للتعطيل)" : "وضع الشبح: معطّل (اضغط للتفعيل)")
+                          : (com.exteragram.messenger.zgram.ZgramFeatures.isGhostEnabled() ? "تعطيل وضع الشبح" : "تفعيل وضع الشبح"), () -> {
+                      com.exteragram.messenger.zgram.ZgramFeatures.set("ghost", !com.exteragram.messenger.zgram.ZgramFeatures.isGhostEnabled());
+                  });
+                  io.addGap();
+                  MainMenuHelper.addConfiguredItemOptions(io, mainMenuContext);""",
+                          "ghost-menu"):
+                  changed.append("ghost-menu")
 
               return changed
 
@@ -4117,8 +4342,8 @@ jobs:
 
           # version bump so v2 installs as an update over v1 (updater compares versionName)
           must_edit('gradle.properties',
-                    [('APP_VERSION_CODE=7494', 'APP_VERSION_CODE=7496'),
-                     ('APP_VERSION_NAME=13.5.0', 'APP_VERSION_NAME=13.5.2')])
+                    [('APP_VERSION_CODE=7494', 'APP_VERSION_CODE=7497'),
+                     ('APP_VERSION_NAME=13.5.0', 'APP_VERSION_NAME=13.5.3')])
 
           # 20 accounts (was 16) -- Java AND native must agree: tgnet has its own
           # MAX_ACCOUNT_COUNT (jniEnv array) and a hardcoded getInstance switch 0..15
