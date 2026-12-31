@@ -834,7 +834,7 @@ jobs:
           
               /** Ported from AyuGram AyuMessageUtils.getDeletedIcon (GPL-3.0),
                *  adapted to ZGRAM settings and ZGRAM drawable resources. */
-              public static CharSequence getDeletedIcon() {
+              public static CharSequence getDeletedIconText() {
                   try {
                       int icon = getDeletedIcon();
                       if (icon == 0) {
@@ -1942,7 +1942,7 @@ jobs:
                               && com.exteragram.messenger.zgram.ZgramFeatures.isDeletedMessage(currentAccount, currentMessageObject.getDialogId(), currentMessageObject.getId())
                               && com.exteragram.messenger.zgram.ZgramFeatures.getDeletedIcon() != 0) {
                           currentTimeString.append(" ");
-                          currentTimeString.append(com.exteragram.messenger.zgram.ZgramFeatures.getDeletedIcon());
+                          currentTimeString.append(com.exteragram.messenger.zgram.ZgramFeatures.getDeletedIconText());
                           additionalDrawableWidth += com.exteragram.messenger.zgram.ZgramFeatures.getDeletedIconWidth();
                       }
                   } catch (Throwable zgramException) {
@@ -4867,8 +4867,8 @@ jobs:
           
           # version bump so v2 installs as an update over v1 (updater compares versionName)
           must_edit('gradle.properties',
-                    [('APP_VERSION_CODE=7494', 'APP_VERSION_CODE=7500'),
-                     ('APP_VERSION_NAME=13.5.0', 'APP_VERSION_NAME=13.5.6')])
+                    [('APP_VERSION_CODE=7494', 'APP_VERSION_CODE=7501'),
+                     ('APP_VERSION_NAME=13.5.0', 'APP_VERSION_NAME=13.5.7')])
           
           # 20 accounts (was 16) -- Java AND native must agree: tgnet has its own
           # MAX_ACCOUNT_COUNT (jniEnv array) and a hardcoded getInstance switch 0..15
@@ -5183,7 +5183,7 @@ jobs:
           # firstAccentIsDefault is dropped so colors come from the theme file +
           # accent shift instead of the ThemeColors shortcut in getColorFromTable.
           # Night default = "Dark Blue": default accent becomes its existing red
-          # accent (id 7, 0xffd34324) when the user has not saved an accent choice.
+          # accent (id 6, 0xffd34324; id 7 is yellow 0xffeebd34) when no choice saved.
           must_edit('TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java', [
               ("""        themeInfo.name = "Blue";
                   themeInfo.assetName = "bluebubbles.attheme";
@@ -5216,27 +5216,27 @@ jobs:
                   themeInfo.previewBackgroundColor = 0xff5f6e82;
                   themeInfo.previewInColor = 0xff76869c;
                   themeInfo.previewOutColor = 0xffe8a598;
-                  themeInfo.currentAccentId = 7;
+                  themeInfo.currentAccentId = 6;
                   themeInfo.sortIndex = 3;"""),
-              # saved-accent load: no saved choice -> Blue home (99, red) / Dark Blue red (7);
+              # saved-accent load: no saved choice -> Blue home (99, red) / Dark Blue red (6);
               # a saved user choice always wins
               ('info.currentAccentId = themeConfig.getInt("accent_current_" + info.assetName, info.firstAccentIsDefault ? DEFALT_THEME_ACCENT_ID : 0);',
-               'info.currentAccentId = themeConfig.getInt("accent_current_" + info.assetName, "Blue".equals(info.name) ? DEFALT_THEME_ACCENT_ID : "Dark Blue".equals(info.name) ? 7 : info.firstAccentIsDefault ? DEFALT_THEME_ACCENT_ID : 0);'),
+               'info.currentAccentId = themeConfig.getInt("accent_current_" + info.assetName, "Blue".equals(info.name) ? DEFALT_THEME_ACCENT_ID : "Dark Blue".equals(info.name) ? 6 : info.firstAccentIsDefault ? DEFALT_THEME_ACCENT_ID : 0);'),
               ('info.currentAccentId = info.firstAccentIsDefault ? DEFALT_THEME_ACCENT_ID : 0;',
-               'info.currentAccentId = "Blue".equals(info.name) ? DEFALT_THEME_ACCENT_ID : "Dark Blue".equals(info.name) ? 7 : info.firstAccentIsDefault ? DEFALT_THEME_ACCENT_ID : 0;'),
+               'info.currentAccentId = "Blue".equals(info.name) ? DEFALT_THEME_ACCENT_ID : "Dark Blue".equals(info.name) ? 6 : info.firstAccentIsDefault ? DEFALT_THEME_ACCENT_ID : 0;'),
               # legacy "Dark" migration also lands on the red night accent
               ("""            } else if ("Dark".equals(theme)) {
                           applyingTheme = themeDarkBlue;
                           applyingTheme.currentAccentId = 9;""",
                """            } else if ("Dark".equals(theme)) {
                           applyingTheme = themeDarkBlue;
-                          applyingTheme.currentAccentId = 7;"""),
+                          applyingTheme.currentAccentId = 6;"""),
               ("""            } else if ("Dark".equals(theme)) {
                           currentNightTheme = themeDarkBlue;
                           themeDarkBlue.currentAccentId = 9;""",
                """            } else if ("Dark".equals(theme)) {
                           currentNightTheme = themeDarkBlue;
-                          themeDarkBlue.currentAccentId = 7;"""),
+                          themeDarkBlue.currentAccentId = 6;"""),
           ])
           # home accent keeps the default-wallpaper sentinel (deletes wallpaper keys)
           # even though firstAccentIsDefault is gone: 4 background fields
@@ -5252,7 +5252,7 @@ jobs:
           _old = """        nightBlue.themeInfo = Theme.getTheme("Dark Blue");
                   nightBlue.accentId = 0;"""
           assert _s.count(_old) == 2, _s.count(_old)
-          _p.write_text(_s.replace(_old, _old.replace('accentId = 0', 'accentId = 7')))
+          _p.write_text(_s.replace(_old, _old.replace('accentId = 0', 'accentId = 6')))
           # keep the theme-changed hint / preview default-color behavior for the
           # default theme now that firstAccentIsDefault is gone
           must_edit('TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java', [
@@ -5265,6 +5265,41 @@ jobs:
           ])
           changed.append('Theme.java (red default accent)')
           print('red default theme applied (default accents only; ThemeColors/.attheme original)')
+          
+          # One-time red-default migration (13.5.7): a saved accent_current_* from
+          # earlier installs (incl. blue picked while red was forced globally in
+          # 13.5.1-13.5.3) wins over the red default accents above, so upgraders
+          # still saw blue. Force Blue=99 / Dark Blue=6 exactly once, persist, set
+          # flag; any accent picked afterwards is saved by saveThemeAccents and
+          # never overridden again. Selected theme itself is not changed.
+          must_edit('TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java', [
+              ("""            if (oldEditor != null) {
+                          oldEditor.apply();
+                          oldEditorNew.apply();
+                      }
+          """,
+               """            if (oldEditor != null) {
+                          oldEditor.apply();
+                          oldEditorNew.apply();
+                      }
+                      if (!themeConfig.getBoolean("zgram_red_default_v1", false)) {
+                          ThemeInfo zgramDay = themesDict.get("Blue");
+                          ThemeInfo zgramNight = themesDict.get("Dark Blue");
+                          SharedPreferences.Editor zgramEditor = themeConfig.edit();
+                          if (zgramDay != null) {
+                              zgramDay.setCurrentAccentId(DEFALT_THEME_ACCENT_ID);
+                              zgramEditor.putInt("accent_current_" + zgramDay.assetName, DEFALT_THEME_ACCENT_ID);
+                          }
+                          if (zgramNight != null) {
+                              zgramNight.setCurrentAccentId(6);
+                              zgramEditor.putInt("accent_current_" + zgramNight.assetName, 6);
+                          }
+                          zgramEditor.putBoolean("zgram_red_default_v1", true);
+                          zgramEditor.apply();
+                      }
+          """),
+          ])
+          print('red default one-time migration applied (Blue=99, Dark Blue=6)')
           
           # --- icon background: black (brand) ---
           edit('TMessagesProj/src/main/res/values/colors.xml',
