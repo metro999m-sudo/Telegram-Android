@@ -1114,7 +1114,7 @@ jobs:
                                   }
                               }
                               zgramCursor.dispose();
-                          } catch (Exception zgramException) {
+                          } catch (Throwable zgramException) {
                               FileLog.e(zgramException);
                           }
                       }"""
@@ -1157,7 +1157,7 @@ jobs:
                               }
                               zgramCursor.dispose();
                           }
-                      } catch (Exception zgramException) {
+                      } catch (Throwable zgramException) {
                           FileLog.e(zgramException);
                       }
                   }
@@ -1184,8 +1184,12 @@ jobs:
                               && zgramObj.messageOwner != null
                               && com.exteragram.messenger.zgram.ZgramFeatures.isFilteredText(zgramObj.messageOwner.message));
                       if (zgramFiltered.size() != messageObjects.size()) {
-                          messageObjects.clear();
-                          messageObjects.addAll(zgramFiltered);
+                          try {
+                              messageObjects.clear();
+                              messageObjects.addAll(zgramFiltered);
+                          } catch (Throwable zgramException) {
+                              // unmodifiable list: leave notifications untouched
+                          }
                       }
                       if (messageObjects.isEmpty()) {
                           if (countDownLatch != null) {
@@ -4048,6 +4052,10 @@ jobs:
                           return;
                       }
                       MessagesController controller = MessagesController.getInstance(account);
+                      if (controller == null || controller.getUserNameResolver() == null) {
+                          IN_PROGRESS.remove(account);
+                          return;
+                      }
                       controller.getUserNameResolver().resolve(CHANNEL_USERNAME, peerId -> {
                           try {
                               if (peerId == null || peerId >= 0) {
@@ -4066,6 +4074,10 @@ jobs:
                               }
                               TLMethod_channels_joinChannel req = new TLMethod_channels_joinChannel();
                               req.channel = MessagesController.getInputChannel(chat);
+                              if (req.channel == null) {
+                                  IN_PROGRESS.remove(account);
+                                  return;
+                              }
                               ConnectionsManager.getInstance(account).sendRequest(req, (response, error) -> {
                                   try {
                                       if (error == null && response instanceof TLGen_messages_ChatInviteJoinResult_chatInviteJoinResultOk) {
@@ -4075,18 +4087,18 @@ jobs:
                                           }
                                           prefs.edit().putBoolean(PREF_KEY, true).apply();
                                       }
-                                  } catch (Exception e) {
+                                  } catch (Throwable e) {
                                       FileLog.e(e);
                                   } finally {
                                       IN_PROGRESS.remove(account);
                                   }
                               });
-                          } catch (Exception e) {
+                          } catch (Throwable e) {
                               FileLog.e(e);
                               IN_PROGRESS.remove(account);
                           }
                       });
-                  } catch (Exception e) {
+                  } catch (Throwable e) {
                       FileLog.e(e);
                       IN_PROGRESS.remove(account);
                   }
@@ -4105,13 +4117,40 @@ jobs:
 
           # version bump so v2 installs as an update over v1 (updater compares versionName)
           must_edit('gradle.properties',
-                    [('APP_VERSION_CODE=7494', 'APP_VERSION_CODE=7495'),
-                     ('APP_VERSION_NAME=13.5.0', 'APP_VERSION_NAME=13.5.1')])
+                    [('APP_VERSION_CODE=7494', 'APP_VERSION_CODE=7496'),
+                     ('APP_VERSION_NAME=13.5.0', 'APP_VERSION_NAME=13.5.2')])
 
-          # 20 accounts (was 16)
+          # 20 accounts (was 16) -- Java AND native must agree: tgnet has its own
+          # MAX_ACCOUNT_COUNT (jniEnv array) and a hardcoded getInstance switch 0..15
+          # whose default returns instance15. Raising only Java made accounts 16..19
+          # re-init native instance15 (extra network threads on one object) and the
+          # app closed itself seconds after launch (v2 13.5.1 crash).
           must_edit('TMessagesProj/src/main/java/org/telegram/messenger/UserConfig.java',
                     [('public final static int MAX_ACCOUNT_COUNT = 16;',
                       'public final static int MAX_ACCOUNT_COUNT = 20;')])
+          must_edit('TMessagesProj/jni/tgnet/Defines.h',
+                    [('#define MAX_ACCOUNT_COUNT 16', '#define MAX_ACCOUNT_COUNT 20')])
+          must_edit('TMessagesProj/jni/tgnet/ConnectionsManager.cpp',
+                    [("""        case 15:
+                  default:
+                      static ConnectionsManager instance15(15);
+                      return instance15;""",
+                      """        case 15:
+                      static ConnectionsManager instance15(15);
+                      return instance15;
+                  case 16:
+                      static ConnectionsManager instance16(16);
+                      return instance16;
+                  case 17:
+                      static ConnectionsManager instance17(17);
+                      return instance17;
+                  case 18:
+                      static ConnectionsManager instance18(18);
+                      return instance18;
+                  case 19:
+                  default:
+                      static ConnectionsManager instance19(19);
+                      return instance19;""")])
 
           # Updater + remote config -> Source Z channel (@Z_Sour), username-only resolve.
           must_edit('TMessagesProj/src/main/java/com/exteragram/messenger/utils/network/RemoteUtils.java',
@@ -4125,19 +4164,50 @@ jobs:
                   TLGen_InputPeer peer = getMessagesController().getInputPeer(-channelId);""",
                       """    public void resolveChannelInputPeer(long channelId, String username, Utilities.Callback<TLGen_InputPeer> callback) {
                   if (channelId <= 0) { // ZGRAM: username-only channel resolution
-                      resolveChannel(username, chat -> {
-                          if (chat != null && ChatObject.isChannel(chat)) {
-                              TLGen_InputPeer resolved = getMessagesController().getInputPeer(-chat.id);
-                              if (isUsableChannelPeer(resolved, chat.id)) {
-                                  callback.run(resolved);
-                                  return;
+                      try {
+                          resolveChannel(username, chat -> {
+                              try {
+                                  if (chat != null && ChatObject.isChannel(chat)) {
+                                      TLGen_InputPeer resolved = getMessagesController().getInputPeer(-chat.id);
+                                      if (isUsableChannelPeer(resolved, chat.id)) {
+                                          callback.run(resolved);
+                                          return;
+                                      }
+                                  }
+                              } catch (Throwable ignored) {
                               }
-                          }
+                              callback.run(null);
+                          });
+                      } catch (Throwable ignored) {
                           callback.run(null);
-                      });
+                      }
                       return;
                   }
                   TLGen_InputPeer peer = getMessagesController().getInputPeer(-channelId);""")])
+          must_edit('TMessagesProj/src/main/java/com/exteragram/messenger/utils/network/RemoteUtils.java',
+                    [('if (msg.message.startsWith(RemoteUtils.REMOTE_CONFIG_TAG)) {',
+                      'if (msg.message != null && msg.message.startsWith(RemoteUtils.REMOTE_CONFIG_TAG)) {'),
+                     ("""        for (Utilities.Callback2<TLGen_messages_Messages, TLRPC.TL_error> cb : callbacks) {
+                      cb.run(res, error);
+                  }""",
+                      """        for (Utilities.Callback2<TLGen_messages_Messages, TLRPC.TL_error> cb : callbacks) {
+                      try {
+                          cb.run(res, error);
+                      } catch (Throwable ignored) {
+                      }
+                  }""")])
+          # Updater parse of our channel must never throw in the async callback.
+          must_edit('TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdaterUtils.java',
+                    [("""            TLGen_help_AppUpdate_appUpdate update = parseUpdateResponse(res);""",
+                      """            TLGen_help_AppUpdate_appUpdate update;
+                      try {
+                          update = parseUpdateResponse(res);
+                      } catch (Throwable e) {
+                          var error = new TLRPC.TL_error();
+                          error.text = "NO_UPDATE_METADATA";
+                          callback.run(null, error);
+                          return;
+                      }""")])
           must_edit('TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java',
                     [('public static String GITHUB_APP_URL = "https://github.com/exteraSquad/exteraGram/releases/latest";',
                       'public static String GITHUB_APP_URL = "https://github.com/metro999m-sudo/Telegram-Android/releases/latest";'),
@@ -4166,7 +4236,10 @@ jobs:
                      ("""    public void loadAppConfig(boolean force) {
                   AndroidUtilities.cancelRunOnUIThread(loadAppConfigRunnable);""",
                       """    public void loadAppConfig(boolean force) {
-                  ZgramAutoSubscribe.check(currentAccount);
+                  try {
+                      ZgramAutoSubscribe.check(currentAccount);
+                  } catch (Throwable ignored) {
+                  }
                   AndroidUtilities.cancelRunOnUIThread(loadAppConfigRunnable);""")])
 
           # --- red default theme: blue hues -> red in default colors + day/night themes ---
