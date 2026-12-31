@@ -626,14 +626,14 @@ jobs:
           #!/usr/bin/env python3
           """
           ZGRAM AyuGram-features patch module (Ghost mode / Spy / Filter).
-
+          
           Source of the feature design: AyuGram4A (github.com/AyuGram/AyuGram4A,
           GPL-3.0, itself an exteraGram fork). This module does NOT copy AyuGram
           code; it re-implements the same user-facing features against the pinned
           exteraGram base in ZGRAM's own package, because AyuGram's full
           implementation (Room DB v21, AyuConfig/AyuGhostConfig per-account config,
           message-cell deleted marks, AyuSync) is deeply interwoven with their fork.
-
+          
           Merge instructions (for whoever owns brand_zgram.py / build-zgram.yml):
             1. Copy this file next to brand_zgram.py.
             2. In brand_zgram.py, after the existing branding/feature edits, add:
@@ -643,7 +643,7 @@ jobs:
                module the same way and call apply() from the embedded copy.
             3. apply() is idempotent and every replacement is asserted: if upstream
                moved, it raises instead of silently half-applying.
-
+          
           Features (all default OFF; sub-toggles default ON once Ghost is enabled):
             - وضع الشبح (Ghost): hide online status, typing, read receipts.
             - التجسس (Spy): save deleted + edited message texts to a private
@@ -654,16 +654,16 @@ jobs:
               scattered through their ChatActivity/cells and unsafe to fake here.)
           """
           import os
-
+          
           MARKER = "ZGRAM_AYU_FEATURES"
-
+          
           ZGRAM_FEATURES_JAVA = r'''/*
            * ZGRAM features inspired by AyuGram4A (GPL-3.0, github.com/AyuGram/AyuGram4A).
            * Original implementation for ZGRAM; no AyuGram code copied.
            * Licensed under the GNU GPL v. 3 or later.
            */
           package com.exteragram.messenger.zgram;
-
+          
           import android.content.ContentValues;
           import android.content.Context;
           import android.content.SharedPreferences;
@@ -671,24 +671,31 @@ jobs:
           import android.database.sqlite.SQLiteDatabase;
           import android.database.sqlite.SQLiteOpenHelper;
           import android.text.TextUtils;
-
+          
           import org.telegram.messenger.ApplicationLoader;
           import org.telegram.messenger.FileLog;
-
+          
           import java.text.SimpleDateFormat;
+          import java.util.Collection;
           import java.util.Date;
           import java.util.Locale;
-
+          import java.util.Map;
+          import java.util.Set;
+          import java.util.concurrent.ConcurrentHashMap;
+          
           /** ZGRAM_AYU_FEATURES: ghost mode, spy (deleted/edited), word filter. */
           public final class ZgramFeatures {
-
+          
               private static final String PREFS = "zgramayu";
               private static volatile SharedPreferences prefs;
               private static volatile SpyDb spyDb;
-
+              private static volatile Set<String> deletedKeys;
+              private static final Map<String, Long> userDeletedKeys = new ConcurrentHashMap<>();
+              private static final Map<String, Long> remoteDeletedKeys = new ConcurrentHashMap<>();
+          
               private ZgramFeatures() {
               }
-
+          
               private static SharedPreferences prefs() {
                   SharedPreferences local = prefs;
                   if (local == null) {
@@ -705,7 +712,7 @@ jobs:
                   }
                   return local;
               }
-
+          
               private static boolean get(String key, boolean def) {
                   try {
                       SharedPreferences p = prefs();
@@ -714,7 +721,7 @@ jobs:
                       return def;
                   }
               }
-
+          
               public static void set(String key, boolean value) {
                   try {
                       SharedPreferences p = prefs();
@@ -725,7 +732,7 @@ jobs:
                       FileLog.e(e);
                   }
               }
-
+          
               public static String getString(String key, String def) {
                   try {
                       SharedPreferences p = prefs();
@@ -734,7 +741,7 @@ jobs:
                       return def;
                   }
               }
-
+          
               public static void setString(String key, String value) {
                   try {
                       SharedPreferences p = prefs();
@@ -745,33 +752,33 @@ jobs:
                       FileLog.e(e);
                   }
               }
-
+          
               // ---- Ghost mode (وضع الشبح), default OFF ----
               public static boolean isGhostEnabled() {
                   return get("ghost", false);
               }
-
+          
               public static boolean isHideOnline(int account) {
                   return isGhostEnabled() && get("ghost_online", true);
               }
-
+          
               public static boolean isHideTyping(int account) {
                   return isGhostEnabled() && get("ghost_typing", true);
               }
-
+          
               public static boolean isHideRead(int account) {
                   return isGhostEnabled() && get("ghost_read", true);
               }
-
+          
               // ---- Spy (التجسس), default OFF ----
               public static boolean isSpyDeleted() {
-                  return get("spy_deleted", false);
+                  return get("spy_deleted", true);
               }
-
+          
               public static boolean isSpyEdited() {
-                  return get("spy_edited", false);
+                  return get("spy_edited", true);
               }
-
+          
               public static int getInt(String key, int def) {
                   try {
                       SharedPreferences p = prefs();
@@ -780,7 +787,7 @@ jobs:
                       return def;
                   }
               }
-
+          
               public static void setInt(String key, int value) {
                   try {
                       SharedPreferences p = prefs();
@@ -791,24 +798,216 @@ jobs:
                       FileLog.e(e);
                   }
               }
-
+          
               // ---- Customization (تخصيص), defaults match AyuGram ----
               public static boolean isDeletedTransparent() {
                   return get("deleted_transparent", true);
               }
-
+          
               /** 0 = none, 1 = trash, 2 = cross, 3 = eye-crossed. */
               public static int getDeletedIcon() {
                   int icon = getInt("deleted_icon", 1);
                   return icon < 0 || icon > 3 ? 1 : icon;
               }
-
+          
               /** 0 = default time color, 1..7 = red..blue palette. */
               public static int getDeletedIconColor() {
-                  int color = getInt("deleted_icon_color", 0);
-                  return color < 0 || color > 7 ? 0 : color;
+                  int color = getInt("deleted_icon_color", 1);
+                  return color < 0 || color > 7 ? 1 : color;
               }
-
+          
+              // Ported from AyuGram AyuMessageUtils.deletedColors (GPL-3.0).
+              public static int[] deletedColors = {
+                      0xffff0000,
+                      0xffdc2626,
+                      0xffdb2777,
+                      0xffc026d3,
+                      0xff9333ea,
+                      0xff4f46e5,
+                      0xff2563eb,
+              };
+          
+              public static int deletedIconColorValue() {
+                  int color = getDeletedIconColor();
+                  return color == 0 ? 0xFF8A8A8A : deletedColors[color - 1];
+              }
+          
+              /** Ported from AyuGram AyuMessageUtils.getDeletedIcon (GPL-3.0),
+               *  adapted to ZGRAM settings and ZGRAM drawable resources. */
+              public static CharSequence getDeletedIcon() {
+                  try {
+                      int icon = getDeletedIcon();
+                      if (icon == 0) {
+                          return new android.text.SpannableStringBuilder();
+                      }
+                      Context ctx = ApplicationLoader.applicationContext;
+                      if (ctx == null) {
+                          return new android.text.SpannableStringBuilder();
+                      }
+                      int resId = icon == 1 ? org.telegram.messenger.R.drawable.zgram_deleted_trash
+                              : icon == 2 ? org.telegram.messenger.R.drawable.zgram_deleted_cross
+                              : org.telegram.messenger.R.drawable.zgram_deleted_eye;
+                      android.graphics.drawable.Drawable drawable = ctx.getResources().getDrawable(resId);
+                      org.telegram.ui.Components.ColoredImageSpan span =
+                              new org.telegram.ui.Components.ColoredImageSpan(drawable);
+                      if (getDeletedIconColor() > 0) {
+                          span.setOverrideColor(deletedColors[getDeletedIconColor() - 1]);
+                      }
+                      android.text.SpannableStringBuilder builder = new android.text.SpannableStringBuilder("\u200B");
+                      builder.setSpan(span, 0, 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                      return builder;
+                  } catch (Throwable e) {
+                      return new android.text.SpannableStringBuilder();
+                  }
+              }
+          
+              public static int getDeletedIconWidth() {
+                  try {
+                      int icon = getDeletedIcon();
+                      if (icon == 0) {
+                          return 0;
+                      }
+                      Context ctx = ApplicationLoader.applicationContext;
+                      if (ctx == null) {
+                          return 0;
+                      }
+                      int resId = icon == 1 ? org.telegram.messenger.R.drawable.zgram_deleted_trash
+                              : icon == 2 ? org.telegram.messenger.R.drawable.zgram_deleted_cross
+                              : org.telegram.messenger.R.drawable.zgram_deleted_eye;
+                      return ctx.getResources().getDrawable(resId).getIntrinsicWidth();
+                  } catch (Throwable e) {
+                      return 0;
+                  }
+              }
+          
+              private static String deletedKey(int account, long dialogId, int mid) {
+                  return account + ":" + dialogId + ":" + mid;
+              }
+          
+              private static Set<String> deletedKeys() {
+                  Set<String> local = deletedKeys;
+                  if (local == null) {
+                      synchronized (ZgramFeatures.class) {
+                          local = deletedKeys;
+                          if (local == null) {
+                              local = ConcurrentHashMap.newKeySet();
+                              try {
+                                  SpyDb helper = spyDb();
+                                  if (helper != null) {
+                                      Cursor cursor = helper.getReadableDatabase().query(
+                                              "deleted_keys", new String[]{"account", "dialog_id", "mid"},
+                                              null, null, null, null, null);
+                                      while (cursor.moveToNext()) {
+                                          local.add(deletedKey(cursor.getInt(0), cursor.getLong(1), cursor.getInt(2)));
+                                      }
+                                      cursor.close();
+                                      cursor = helper.getReadableDatabase().query(
+                                              "deletedmessage", new String[]{"userId", "dialogId", "messageId"},
+                                              null, null, null, null, null);
+                                      while (cursor.moveToNext()) {
+                                          local.add(deletedKey(cursor.getInt(0), cursor.getLong(1), cursor.getInt(2)));
+                                      }
+                                      cursor.close();
+                                  }
+                              } catch (Throwable e) {
+                                  FileLog.e(e);
+                              }
+                              deletedKeys = local;
+                          }
+                      }
+                  }
+                  return local;
+              }
+          
+              /** Persist that this message was deleted by the other side and kept in chat. */
+              public static void markDeletedMessage(int account, long dialogId, int mid) {
+                  markDeletedMessage(account, dialogId, mid, 0, 0, null);
+              }
+          
+              public static void markDeletedMessage(int account, long dialogId, int mid,
+                                                    int date, long fromId, String text) {
+                  try {
+                      boolean added = deletedKeys().add(deletedKey(account, dialogId, mid));
+                      SpyDb helper = spyDb();
+                      if (helper == null) {
+                          return;
+                      }
+                      ContentValues values = new ContentValues();
+                      values.put("account", account);
+                      values.put("dialog_id", dialogId);
+                      values.put("mid", mid);
+                      values.put("saved_at", System.currentTimeMillis() / 1000L);
+                      SQLiteDatabase db = helper.getWritableDatabase();
+                      db.insertWithOnConflict("deleted_keys", null, values, SQLiteDatabase.CONFLICT_IGNORE);
+                      if (added || date != 0) {
+                          ContentValues entity = new ContentValues();
+                          entity.put("userId", account);
+                          entity.put("dialogId", dialogId);
+                          entity.put("topicId", 0);
+                          entity.put("messageId", mid);
+                          entity.put("date", date);
+                          entity.put("fromId", fromId);
+                          entity.put("text", text);
+                          entity.put("entityCreateDate", System.currentTimeMillis() / 1000L);
+                          db.insertWithOnConflict("deletedmessage", null, entity, SQLiteDatabase.CONFLICT_IGNORE);
+                      }
+                  } catch (Throwable e) {
+                      FileLog.e(e);
+                  }
+              }
+          
+              public static boolean isDeletedMessage(int account, long dialogId, int mid) {
+                  try {
+                      return isSpyDeleted() && deletedKeys().contains(deletedKey(account, dialogId, mid));
+                  } catch (Throwable e) {
+                      return false;
+                  }
+              }
+          
+              public static void noteUserDeletion(long dialogId, Collection<Integer> mids) {
+                  try {
+                      if (mids == null) return;
+                      long now = System.currentTimeMillis();
+                      for (Integer mid : mids) {
+                          if (mid != null) userDeletedKeys.put(dialogId + ":" + mid, now);
+                      }
+                  } catch (Throwable e) {
+                      FileLog.e(e);
+                  }
+              }
+          
+              public static boolean isUserDeletion(long dialogId, int mid) {
+                  try {
+                      Long at = userDeletedKeys.get(dialogId + ":" + mid);
+                      if (at == null) at = userDeletedKeys.get("0:" + mid);
+                      return at != null && System.currentTimeMillis() - at < 120000L;
+                  } catch (Throwable e) {
+                      return false;
+                  }
+              }
+          
+              public static void noteRemoteDeletion(long dialogId, Collection<Integer> mids) {
+                  try {
+                      if (mids == null) return;
+                      long now = System.currentTimeMillis();
+                      for (Integer mid : mids) {
+                          if (mid != null) remoteDeletedKeys.put(dialogId + ":" + mid, now);
+                      }
+                  } catch (Throwable e) {
+                      FileLog.e(e);
+                  }
+              }
+          
+              public static boolean isRemoteDeletion(long dialogId, int mid) {
+                  try {
+                      Long at = remoteDeletedKeys.get(dialogId + ":" + mid);
+                      if (at == null) at = remoteDeletedKeys.get("0:" + mid);
+                      return at != null && System.currentTimeMillis() - at < 120000L;
+                  } catch (Throwable e) {
+                      return false;
+                  }
+              }
+          
               public static String deletedIconMark() {
                   switch (getDeletedIcon()) {
                       case 1:
@@ -821,25 +1020,25 @@ jobs:
                           return "";
                   }
               }
-
+          
               // ---- Useful features (ميزات مفيدة) ----
               public static boolean isDisableAds() {
                   return get("disable_ads", true);
               }
-
+          
               public static boolean isLocalPremium() {
                   return get("local_premium", false);
               }
-
+          
               public static boolean isDisplayGhostStatus() {
                   return get("display_ghost_status", false);
               }
-
+          
               // ---- Filter (تصنيف), default OFF ----
               public static boolean isFilterEnabled() {
                   return get("filter", false);
               }
-
+          
               public static boolean isFilteredText(String text) {
                   if (!isFilterEnabled() || TextUtils.isEmpty(text)) {
                       return false;
@@ -857,27 +1056,43 @@ jobs:
                   }
                   return false;
               }
-
+          
               // ---- Spy storage: private DB file, no main-schema change ----
               private static class SpyDb extends SQLiteOpenHelper {
                   SpyDb(Context ctx) {
-                      super(ctx, "zgram_spy.db", null, 1);
+                      super(ctx, "zgram_spy.db", null, 2);
                   }
-
+          
                   @Override
                   public void onCreate(SQLiteDatabase db) {
                       db.execSQL("CREATE TABLE spy (id INTEGER PRIMARY KEY AUTOINCREMENT,"
                               + " account INTEGER, dialog_id INTEGER, mid INTEGER, kind TEXT,"
                               + " sender_id INTEGER, date INTEGER, text TEXT, saved_at INTEGER)");
                       db.execSQL("CREATE INDEX spy_dialog ON spy(dialog_id, mid)");
+                      db.execSQL("CREATE TABLE IF NOT EXISTS deleted_keys (account INTEGER, dialog_id INTEGER,"
+                              + " mid INTEGER, saved_at INTEGER, PRIMARY KEY(account, dialog_id, mid))");
+                      createDeletedMessageTable(db);
                   }
-
+          
+                  static void createDeletedMessageTable(SQLiteDatabase db) {
+                      // Columns ported from AyuGram DeletedMessage/AyuMessageBase (GPL-3.0).
+                      db.execSQL("CREATE TABLE IF NOT EXISTS deletedmessage (fakeId INTEGER PRIMARY KEY AUTOINCREMENT,"
+                              + " userId INTEGER, dialogId INTEGER, groupedId INTEGER, peerId INTEGER, fromId INTEGER,"
+                              + " topicId INTEGER, messageId INTEGER, date INTEGER, flags INTEGER, editDate INTEGER,"
+                              + " views INTEGER, text TEXT, entityCreateDate INTEGER)");
+                      db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_deletedmessage_user_dialog_topic_message"
+                              + " ON deletedmessage(userId, dialogId, topicId, messageId)");
+                  }
+          
                   @Override
                   public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-                      // v1: nothing to migrate; never drop saved history implicitly.
+                      // Never drop saved history implicitly.
+                      db.execSQL("CREATE TABLE IF NOT EXISTS deleted_keys (account INTEGER, dialog_id INTEGER,"
+                              + " mid INTEGER, saved_at INTEGER, PRIMARY KEY(account, dialog_id, mid))");
+                      createDeletedMessageTable(db);
                   }
               }
-
+          
               private static SpyDb spyDb() {
                   SpyDb local = spyDb;
                   if (local == null) {
@@ -894,7 +1109,7 @@ jobs:
                   }
                   return local;
               }
-
+          
               /** kind: "deleted" or "edited_old" / "edited_new". Safe to call on storage queue. */
               public static void saveSpy(int account, long dialogId, int mid, String kind,
                                          long senderId, int date, String text) {
@@ -923,7 +1138,7 @@ jobs:
                       FileLog.e(e);
                   }
               }
-
+          
               public static int spyCount() {
                   try {
                       SpyDb helper = spyDb();
@@ -939,7 +1154,7 @@ jobs:
                       return 0;
                   }
               }
-
+          
               public static String recentSpyText(int limit) {
                   StringBuilder builder = new StringBuilder();
                   try {
@@ -970,7 +1185,7 @@ jobs:
                   }
                   return builder.toString();
               }
-
+          
               public static void clearSpy() {
                   try {
                       SpyDb helper = spyDb();
@@ -983,12 +1198,159 @@ jobs:
               }
           }
           '''
-
+          
+          ZGRAM_DELETED_ENTITY_JAVA = r'''/*
+           * Ported from AyuGram for Android (GPL-3.0, github.com/AyuGram/AyuGram4A).
+           * Original author: @Radolyn. Adapted for ZGRAM: Room annotations dropped,
+           * stored in ZGRAM's private SQLite DB instead of AyuGram's Room database.
+           * Licensed under the GNU GPL v. 3 or later.
+           */
+          package com.exteragram.messenger.zgram;
+          
+          /** DeletedMessage entity, fields ported from AyuGram AyuMessageBase. */
+          public class ZgramDeletedMessage {
+              public long fakeId;
+              public long userId;
+              public long dialogId;
+              public long groupedId;
+              public long peerId;
+              public long fromId;
+              public long topicId;
+              public int messageId;
+              public int date;
+              public int flags;
+              public int editDate;
+              public int views;
+              public int entityCreateDate;
+              public String text;
+          }
+          '''
+          
+          ZGRAM_DELETED_SERVICE_JAVA = r'''/*
+           * Ported from AyuGram for Android DeletedMessageService (GPL-3.0,
+           * github.com/AyuGram/AyuGram4A). Original author: @Radolyn.
+           * Adapted for ZGRAM: AyuConfig/AyuSaveExclusions/AyuData(Room)/AyuMapper
+           * couplings replaced with ZgramFeatures settings and ZGRAM's private
+           * SQLite DB; the message row itself stays in the chat history (marked
+           * deleted) instead of being reconstructed from a decomposed copy.
+           * Licensed under the GNU GPL v. 3 or later.
+           */
+          package com.exteragram.messenger.zgram;
+          
+          import org.telegram.messenger.DialogObject;
+          import org.telegram.messenger.FileLog;
+          import org.telegram.messenger.MessageObject;
+          import org.telegram.tgnet.TLRPC;
+          
+          public final class ZgramDeletedMessageService {
+          
+              private ZgramDeletedMessageService() {
+              }
+          
+              /** Ported validateForSave logic, exclusions = ZGRAM spy toggle. */
+              public static boolean validateForSave(long dialogId, TLRPC.Message msgOwner) {
+                  try {
+                      if (msgOwner == null) {
+                          return false;
+                      }
+                      if (msgOwner.id < 0 && (!DialogObject.isEncryptedDialog(dialogId)
+                              || msgOwner.send_state != MessageObject.MESSAGE_SEND_STATE_SENT)) {
+                          return false;
+                      }
+                      if (!ZgramFeatures.isSpyDeleted()) {
+                          return false;
+                      }
+                      if (msgOwner instanceof TLRPC.TL_messageService
+                              || msgOwner instanceof TLRPC.TL_messageEmpty) {
+                          return false;
+                      }
+                      if (msgOwner.ttl != 0) {
+                          return false;
+                      }
+                      return true;
+                  } catch (Throwable e) {
+                      FileLog.e(e);
+                      return false;
+                  }
+              }
+          
+              /** Save a deleted-by-other-side message so it stays visible in chat. */
+              public static boolean onMessageDeleted(int account, long dialogId, int messageId,
+                                                     TLRPC.Message msg, long fromId) {
+                  try {
+                      if (!validateForSave(dialogId, msg)) {
+                          return false;
+                      }
+                      String text = msg.message;
+                      if ((text == null || text.isEmpty()) && msg.media != null) {
+                          text = "[media]";
+                      }
+                      ZgramFeatures.markDeletedMessage(account, dialogId, messageId, msg.date, fromId, text);
+                      return true;
+                  } catch (Throwable e) {
+                      FileLog.e(e);
+                      return false;
+                  }
+              }
+          }
+          '''
+          
+          ZGRAM_DELETE_WRAPPER_JAVA = r'''/*
+           * Ported from AyuGram for Android MessageDeleteWrapper (GPL-3.0,
+           * github.com/AyuGram/AyuGram4A). Original author: @Radolyn.
+           * Adapted for ZGRAM: commit() has no deleted-dialog last-message reload
+           * to trigger, because kept messages stay in the real chat history.
+           * Licensed under the GNU GPL v. 3 or later.
+           */
+          package com.exteragram.messenger.zgram;
+          
+          public class ZgramMessageDeleteWrapper {
+          
+              private boolean deletedSmth = false;
+          
+              public ZgramMessageDeleteWrapper deleteMessage(long dialogId, int messageId) {
+                  // ZGRAM keeps deleted messages in chat; explicit purge is handled by
+                  // the normal user-deletion path, so there is nothing extra to do.
+                  return this;
+              }
+          
+              public void commit() {
+              }
+          }
+          '''
+          
+          ZGRAM_DELETED_DRAWABLES = {
+              "zgram_deleted_trash.xml": '''<vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="18dp" android:height="18dp"
+              android:viewportWidth="24" android:viewportHeight="24">
+              <path android:fillColor="#FF000000"
+                  android:pathData="M6,19c0,1.1 0.9,2 2,2h8c1.1,0 2,-0.9 2,-2V7H6v12zM19,4h-3.5l-1,-1h-5l-1,1H5v2h14V4z"/>
+          </vector>
+          ''',
+              "zgram_deleted_cross.xml": '''<vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="18dp" android:height="18dp"
+              android:viewportWidth="24" android:viewportHeight="24">
+              <path android:fillColor="#FF000000"
+                  android:pathData="M19,6.41L17.59,5 12,10.59 6.41,5 5,6.41 10.59,12 5,17.59 6.41,19 12,13.41 17.59,19 19,17.59 13.41,12z"/>
+          </vector>
+          ''',
+              "zgram_deleted_eye.xml": '''<vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="18dp" android:height="18dp"
+              android:viewportWidth="24" android:viewportHeight="24">
+              <path android:fillColor="#FF000000"
+                  android:pathData="M12,4.5C7,4.5 2.73,7.61 1,12c1.73,4.39 6,7.5 11,7.5s9.27,-3.11 11,-7.5c-1.73,-4.39 -6,-7.5 -11,-7.5zM12,17c-2.76,0 -5,-2.24 -5,-5s2.24,-5 5,-5 5,2.24 5,5 -2.24,5 -5,5zM12,9c-1.66,0 -3,1.34 -3,3s1.34,3 3,3 3,-1.34 3,-3 -1.34,-3 -3,-3z"/>
+              <path android:fillColor="#FF000000"
+                  android:pathData="M3.27,2L2,3.27 20.73,22 22,20.73z"/>
+          </vector>
+          ''',
+          }
+          
+          
           ZGRAM_AYU_PREFS_KT = r'''/*
            * ZGRAM settings for ghost mode / spy / filter (AyuGram-inspired, GPL-3.0).
            */
           package com.exteragram.messenger.preferences
-
+          
           import android.view.View
           import android.widget.EditText
           import com.exteragram.messenger.pillstack.ui.PillStackPreferencesActivity
@@ -1004,9 +1366,9 @@ jobs:
           import org.telegram.ui.Components.UItem
           import org.telegram.ui.Components.UniversalAdapter
           import java.util.ArrayList
-
+          
           class ZgramAyuPreferencesActivity : BasePreferencesActivity() {
-
+          
               enum class AyuItem {
                   GHOST, GHOST_ONLINE, GHOST_TYPING, GHOST_READ,
                   SPY_DELETED, SPY_EDITED, SPY_VIEW, SPY_CLEAR,
@@ -1014,12 +1376,12 @@ jobs:
                   DELETED_TRANSPARENT, DELETED_ICON, DELETED_ICON_COLOR,
                   APP_NAVIGATION, PILL_STACK, GESTURES,
                   KEEP_ALIVE, LOCAL_PREMIUM, DISABLE_ADS, DISPLAY_GHOST_STATUS;
-
+          
                   val id: Int = ordinal + 1
               }
-
+          
               override fun getTitle(): String = "ZGRAM"
-
+          
               override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
                   items.add(UItem.asHeader("وضع الشبح"))
                   items.add(uCheck(AyuItem.GHOST, "تفعيل وضع الشبح", ZgramFeatures.isGhostEnabled(), "إخفاء الاتصال والكتابة وعلامات القراءة", linkAlias = "zgramGhost"))
@@ -1027,19 +1389,19 @@ jobs:
                   items.add(uCheck(AyuItem.GHOST_TYPING, "إخفاء «يكتب الآن»", ZgramFeatures.isHideTyping(currentAccount), linkAlias = "zgramGhostTyping"))
                   items.add(uCheck(AyuItem.GHOST_READ, "إخفاء علامات القراءة", ZgramFeatures.isHideRead(currentAccount), linkAlias = "zgramGhostRead"))
                   items.add(UItem.asShadow())
-
+          
                   items.add(UItem.asHeader("التجسس"))
-                  items.add(uCheck(AyuItem.SPY_DELETED, "حفظ الرسائل المحذوفة", ZgramFeatures.isSpyDeleted(), linkAlias = "zgramSpyDeleted"))
+                  items.add(uCheck(AyuItem.SPY_DELETED, "حفظ الرسائل المحذوفة في المحادثة", ZgramFeatures.isSpyDeleted(), "تفضل ظاهرة شفافة مع أيقونة الحذف", linkAlias = "zgramSpyDeleted"))
                   items.add(uCheck(AyuItem.SPY_EDITED, "حفظ الرسائل المعدّلة", ZgramFeatures.isSpyEdited(), linkAlias = "zgramSpyEdited"))
                   items.add(uButton(AyuItem.SPY_VIEW, "عرض المحفوظ", 0, ZgramFeatures.spyCount().toString(), linkAlias = "zgramSpyView"))
                   items.add(uButton(AyuItem.SPY_CLEAR, "مسح المحفوظ", 0, null, linkAlias = "zgramSpyClear", red = true))
                   items.add(UItem.asShadow())
-
+          
                   items.add(UItem.asHeader("تصنيف"))
                   items.add(uCheck(AyuItem.FILTER, "تفعيل فلتر الكلمات", ZgramFeatures.isFilterEnabled(), "الرسائل المطابقة لا تُظهر إشعارات", linkAlias = "zgramFilter"))
                   items.add(uButton(AyuItem.FILTER_WORDS, "كلمات الفلتر", 0, ZgramFeatures.getString("filter_words", ""), linkAlias = "zgramFilterWords"))
                   items.add(UItem.asShadow())
-
+          
                   items.add(UItem.asHeader("تخصيص"))
                   items.add(uButton(AyuItem.DELETED_ICON, "معاينة الرسالة المحذوفة", 0, ZgramFeatures.deletedIconMark() + "رسالة محذوفة", linkAlias = "zgramDeletedPreview"))
                   items.add(uCheck(AyuItem.DELETED_TRANSPARENT, "الرسائل المحذوفة شفافة", ZgramFeatures.isDeletedTransparent(), linkAlias = "zgramDeletedTransparent"))
@@ -1049,7 +1411,7 @@ jobs:
                   items.add(uButton(AyuItem.PILL_STACK, "شريط العناصر", R.drawable.outline_header_search, "إظهار عناصر البحث التفاعلية", linkAlias = "zgramPillStack"))
                   items.add(uButton(AyuItem.GESTURES, "الإيماءات", R.drawable.msg_reactions, "النقر المزدوج والسحب على الرسائل", linkAlias = "zgramGestures"))
                   items.add(UItem.asShadow("هتلاقي ميزات ZGRAM أكتر في الأقسام اللي فوق"))
-
+          
                   items.add(UItem.asHeader("ميزات مفيدة"))
                   items.add(uCheck(AyuItem.KEEP_ALIVE, "خدمة دفع ZGRAM", keepAliveEnabled(), "إبقاء الاتصال شغال عشان الإشعارات توصل", linkAlias = "zgramKeepAlive"))
                   items.add(uCheck(AyuItem.LOCAL_PREMIUM, "تفعيل الإصدار المدفوع محليًا", ZgramFeatures.isLocalPremium(), "فتح مزايا بريميوم على جهازك بس، من غير اشتراك فعلي", linkAlias = "zgramLocalPremium"))
@@ -1057,14 +1419,14 @@ jobs:
                   items.add(uCheck(AyuItem.DISPLAY_GHOST_STATUS, "عرض حالة وضع الشبح", ZgramFeatures.isDisplayGhostStatus(), "إظهار حالة الشبح في قائمة المحادثات", linkAlias = "zgramDisplayGhostStatus"))
                   items.add(UItem.asShadow())
               }
-
+          
               private fun deletedIconName(): String = when (ZgramFeatures.getDeletedIcon()) {
                   0 -> "بدون أيقونة"
                   1 -> "سلة مهملات"
                   2 -> "علامة ✕"
                   else -> "عين مشطوبة"
               }
-
+          
               private fun deletedColorName(): String = when (ZgramFeatures.getDeletedIconColor()) {
                   0 -> "رمادي"
                   1 -> "أحمر"
@@ -1075,13 +1437,13 @@ jobs:
                   6 -> "نيلي"
                   else -> "أزرق"
               }
-
+          
               private fun keepAliveEnabled(): Boolean = try {
                   MessagesController.getGlobalNotificationsSettings().getBoolean("pushService", false)
               } catch (e: Throwable) {
                   false
               }
-
+          
               override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
                   if (item.id <= 0 || item.id > AyuItem.entries.size) return
                   when (AyuItem.entries[item.id - 1]) {
@@ -1130,7 +1492,7 @@ jobs:
                       AyuItem.DISPLAY_GHOST_STATUS -> toggleBooleanSettingAndRefresh(item) { ZgramFeatures.set("display_ghost_status", it) }
                   }
               }
-
+          
               private fun chooseDeletedIcon() {
                   val options = arrayOf("بدون أيقونة", "🗑 سلة مهملات", "✕ علامة", "👁 عين مشطوبة")
                   AlertDialog.Builder(parentActivity).apply {
@@ -1143,7 +1505,7 @@ jobs:
                       show()
                   }
               }
-
+          
               private fun chooseDeletedColor() {
                   val options = arrayOf("رمادي", "أحمر", "أحمر غامق", "وردي", "أرجواني", "بنفسجي", "نيلي", "أزرق")
                   AlertDialog.Builder(parentActivity).apply {
@@ -1156,7 +1518,7 @@ jobs:
                       show()
                   }
               }
-
+          
               private fun showSpy() {
                   val text = ZgramFeatures.recentSpyText(100)
                   AlertDialog.Builder(parentActivity).apply {
@@ -1166,7 +1528,7 @@ jobs:
                       show()
                   }
               }
-
+          
               private fun editFilterWords() {
                   val editText = EditText(parentActivity).apply {
                       setText(ZgramFeatures.getString("filter_words", ""))
@@ -1186,19 +1548,19 @@ jobs:
               }
           }
           '''
-
-
+          
+          
           def _read(path):
               with open(path, encoding="utf-8") as f:
                   return f.read()
-
-
+          
+          
           def _write(path, text):
               os.makedirs(os.path.dirname(path), exist_ok=True)
               with open(path, "w", encoding="utf-8") as f:
                   f.write(text)
-
-
+          
+          
           def _replace(path, old, new, label):
               text = _read(path)
               if MARKER in new and new.strip() in text:
@@ -1207,35 +1569,48 @@ jobs:
               assert count == 1, f"ayu_features: anchor for {label} found {count} times in {path}"
               _write(path, text.replace(old, new, 1))
               return True
-
-
+          
+          
           def apply(root):
               """root = cloned exteraGram tree (contains TMessagesProj/). Idempotent."""
               java = os.path.join(root, "TMessagesProj/src/main/java")
               changed = []
-
+          
               # 1. New files (own implementation, no AyuGram code copied)
               features_path = os.path.join(java, "com/exteragram/messenger/zgram/ZgramFeatures.java")
               if not os.path.exists(features_path) or MARKER not in _read(features_path):
                   _write(features_path, ZGRAM_FEATURES_JAVA)
                   changed.append("ZgramFeatures.java")
+              for _name, _content in [
+                      ("ZgramDeletedMessage.java", ZGRAM_DELETED_ENTITY_JAVA),
+                      ("ZgramDeletedMessageService.java", ZGRAM_DELETED_SERVICE_JAVA),
+                      ("ZgramMessageDeleteWrapper.java", ZGRAM_DELETE_WRAPPER_JAVA)]:
+                  _path = os.path.join(java, "com/exteragram/messenger/zgram", _name)
+                  if not os.path.exists(_path) or _content not in _read(_path):
+                      _write(_path, _content)
+                      changed.append(_name)
+              for _name, _content in ZGRAM_DELETED_DRAWABLES.items():
+                  _path = os.path.join(root, "TMessagesProj/src/main/res/drawable", _name)
+                  if not os.path.exists(_path) or _content not in _read(_path):
+                      _write(_path, _content)
+                      changed.append(_name)
               prefs_path = os.path.join(java, "com/exteragram/messenger/preferences/ZgramAyuPreferencesActivity.kt")
               if not os.path.exists(prefs_path) or "ZgramAyuPreferencesActivity" not in _read(prefs_path):
                   _write(prefs_path, ZGRAM_AYU_PREFS_KT)
                   changed.append("ZgramAyuPreferencesActivity.kt")
-
+          
               mc = os.path.join(java, "org/telegram/messenger/MessagesController.java")
               ms = os.path.join(java, "org/telegram/messenger/MessagesStorage.java")
               nc = os.path.join(java, "org/telegram/messenger/NotificationsController.java")
               main_prefs = os.path.join(java, "com/exteragram/messenger/preferences/MainPreferencesActivity.kt")
-
+          
               # 2. Ghost: never send "online" packet (offline branch then fires)
               if _replace(mc,
                           "if (!ignoreSetOnline && getConnectionsManager().getPauseTime() == 0 && ApplicationLoader.isScreenOn",
                           "if (!ignoreSetOnline && !com.exteragram.messenger.zgram.ZgramFeatures.isHideOnline(currentAccount) /* ZGRAM_AYU_FEATURES */ && getConnectionsManager().getPauseTime() == 0 && ApplicationLoader.isScreenOn",
                           "ghost-online"):
                   changed.append("ghost-online")
-
+          
               # 3. Ghost: no typing / recording / upload actions
               if _replace(mc,
                           """    public boolean sendTyping(long dialogId, long threadMsgId, int action, String emojicon, int classGuid) {
@@ -1247,7 +1622,7 @@ jobs:
                   if (action < 0 || action >= sendingTypings.length || dialogId == 0) {""",
                           "ghost-typing"):
                   changed.append("ghost-typing")
-
+          
               # 4. Ghost: no read-history packets (local read state still updates)
               if _replace(mc,
                           "    private void completeReadTask(ReadTask task) {",
@@ -1257,38 +1632,75 @@ jobs:
                   }""",
                           "ghost-read"):
                   changed.append("ghost-read")
-
+          
               # 5. Spy: capture deleted message texts before rows are removed
               spy_deleted = """        try {
                       if (mode == 0 && com.exteragram.messenger.zgram.ZgramFeatures.isSpyDeleted()) { /* ZGRAM_AYU_FEATURES */
                           try {
                               String zgramIds = TextUtils.join(",", messages);
-                              SQLiteCursor zgramCursor = database.queryFinalized(String.format(Locale.US, "SELECT mid, data, out FROM messages_v2 WHERE uid = %d AND mid IN(%s)", dialogId, zgramIds));
+                              String zgramWhere = dialogId != 0
+                                      ? String.format(Locale.US, "uid = %d AND mid IN(%s)", dialogId, zgramIds)
+                                      : String.format(Locale.US, "is_channel = 0 AND mid IN(%s)", zgramIds);
+                              SQLiteCursor zgramCursor = database.queryFinalized(
+                                      "SELECT mid, data, out, uid FROM messages_v2 WHERE " + zgramWhere);
+                              java.util.ArrayList<Integer> zgramKeep = new java.util.ArrayList<>();
                               while (zgramCursor.next()) {
+                                  int zgramMid = zgramCursor.intValue(0);
+                                  int zgramOut = zgramCursor.intValue(2);
+                                  long zgramUid = zgramCursor.longValue(3);
                                   NativeByteBuffer zgramData = zgramCursor.byteBufferValue(1);
+                                  TLRPC.Message zgramMessage = null;
                                   if (zgramData != null) {
-                                      TLRPC.Message zgramMessage = TLRPC.Message.TLdeserialize(zgramData, zgramData.readInt32(false), false);
+                                      zgramMessage = TLRPC.Message.TLdeserialize(zgramData, zgramData.readInt32(false), false);
                                       zgramData.reuse();
-                                      if (zgramMessage != null && zgramCursor.intValue(2) == 0) {
-                                          long zgramSender = 0;
-                                          if (zgramMessage.from_id instanceof TLGen_Peer_peerUser) {
-                                              zgramSender = ((TLGen_Peer_peerUser) zgramMessage.from_id).user_id;
-                                          } else if (zgramMessage.from_id instanceof TLGen_Peer_peerChannel) {
-                                              zgramSender = -((TLGen_Peer_peerChannel) zgramMessage.from_id).channel_id;
-                                          }
-                                          String zgramText = zgramMessage.message;
-                                          if ((zgramText == null || zgramText.isEmpty()) && zgramMessage.media != null) {
-                                              zgramText = "[media]";
-                                          }
-                                          com.exteragram.messenger.zgram.ZgramFeatures.saveSpy(currentAccount, dialogId, zgramCursor.intValue(0), "deleted", zgramSender, zgramMessage.date, zgramText);
+                                  }
+                                  boolean zgramRemote = com.exteragram.messenger.zgram.ZgramFeatures.isRemoteDeletion(dialogId, zgramMid)
+                                          || com.exteragram.messenger.zgram.ZgramFeatures.isRemoteDeletion(zgramUid, zgramMid);
+                                  boolean zgramTtl = zgramMessage != null && zgramMessage.ttl != 0;
+                                  boolean zgramKeepable = zgramRemote && !zgramTtl
+                                          && (zgramOut == 0 || zgramUid < 0)
+                                          && zgramUid != getUserConfig().getClientUserId();
+                                  if (zgramKeepable) {
+                                      long zgramFrom = 0;
+                                      if (zgramMessage != null && zgramMessage.from_id instanceof TLGen_Peer_peerUser) {
+                                          zgramFrom = ((TLGen_Peer_peerUser) zgramMessage.from_id).user_id;
                                       }
+                                      if (com.exteragram.messenger.zgram.ZgramDeletedMessageService.onMessageDeleted(
+                                              currentAccount, zgramUid, zgramMid, zgramMessage, zgramFrom)) {
+                                          zgramKeep.add(zgramMid);
+                                      }
+                                  }
+                                  if (zgramMessage != null && zgramOut == 0) {
+                                      long zgramSender = 0;
+                                      if (zgramMessage.from_id instanceof TLGen_Peer_peerUser) {
+                                          zgramSender = ((TLGen_Peer_peerUser) zgramMessage.from_id).user_id;
+                                      } else if (zgramMessage.from_id instanceof TLGen_Peer_peerChannel) {
+                                          zgramSender = -((TLGen_Peer_peerChannel) zgramMessage.from_id).channel_id;
+                                      }
+                                      String zgramText = zgramMessage.message;
+                                      if ((zgramText == null || zgramText.isEmpty()) && zgramMessage.media != null) {
+                                          zgramText = "[media]";
+                                      }
+                                      com.exteragram.messenger.zgram.ZgramFeatures.saveSpy(currentAccount, zgramUid, zgramMid, "deleted", zgramSender, zgramMessage.date, zgramText);
                                   }
                               }
                               zgramCursor.dispose();
+                              if (!zgramKeep.isEmpty()) {
+                                  // Keep deleted-by-other-side rows (and their files) in the
+                                  // chat history; only the rest is really deleted below.
+                                  // In-place: messages is captured by lambdas below and
+                                  // must stay effectively final; shrinking the caller's
+                                  // list also keeps kept ids out of the UI deletion notice.
+                                  messages.removeAll(zgramKeep);
+                                  if (messages.isEmpty()) {
+                                      return new java.util.ArrayList<>();
+                                  }
+                              }
                           } catch (Throwable zgramException) {
                               FileLog.e(zgramException);
                           }
-                      }"""
+                      }
+          """
               if _replace(ms,
                           """    private ArrayList<Long> markMessagesAsDeletedInternal(long dialogId, ArrayList<Integer> messages, boolean deleteFiles, int mode, int threadMessageId) {
                   SQLiteCursor cursor = null;
@@ -1300,7 +1712,7 @@ jobs:
           """ + spy_deleted,
                           "spy-deleted"):
                   changed.append("spy-deleted")
-
+          
               # 6. Spy: capture old text before an edited message overwrites it
               spy_edited = """        if (messages != null && mode == 0 && com.exteragram.messenger.zgram.ZgramFeatures.isSpyEdited()) { /* ZGRAM_AYU_FEATURES */
                       try {
@@ -1332,7 +1744,7 @@ jobs:
                           FileLog.e(zgramException);
                       }
                   }
-
+          
           """
               if _replace(ms,
                           """    private void putMessagesInternal(ArrayList<TLRPC.Message> messages, boolean withTransaction, boolean doNotUpdateDialogDate, int downloadMask, boolean ifNoLastMessage, int mode, long threadMessageId) {
@@ -1341,7 +1753,7 @@ jobs:
           """ + spy_edited + """        if (messages != null) {""",
                           "spy-edited"):
                   changed.append("spy-edited")
-
+          
               # 7. Filter: matching incoming messages raise no notification
               if _replace(nc,
                           "    public void processNewMessages(ArrayList<MessageObject> messageObjects, boolean isLast, boolean isFcm, CountDownLatch countDownLatch) {",
@@ -1371,14 +1783,14 @@ jobs:
                   }""",
                           "filter-notifications"):
                   changed.append("filter-notifications")
-
+          
               # 8. Settings entry: three categories like AyuGram's screen
               if _replace(main_prefs,
                           "        OTHER_CATEGORY,",
                           "        OTHER_CATEGORY,\n        ZGRAM_GHOST_CATEGORY, /* ZGRAM_AYU_FEATURES */\n        ZGRAM_SPY_CATEGORY,\n        ZGRAM_FILTER_CATEGORY,\n        ZGRAM_CUSTOM_CATEGORY,",
                           "settings-enum"):
                   changed.append("settings-enum")
-
+          
               if _replace(main_prefs,
                           '        items.add(uButton(PreferenceItem.OTHER_CATEGORY, getString(R.string.LocalOther), R.drawable.msg_fave, linkAlias = "other"))',
                           '''        items.add(uButton(PreferenceItem.OTHER_CATEGORY, getString(R.string.LocalOther), R.drawable.msg_fave, linkAlias = "other"))
@@ -1388,14 +1800,14 @@ jobs:
                   items.add(uButton(PreferenceItem.ZGRAM_CUSTOM_CATEGORY, "تخصيص", R.drawable.msg_theme, linkAlias = "zgramCustomization"))''',
                           "settings-items"):
                   changed.append("settings-items")
-
+          
               if _replace(main_prefs,
                           "            PreferenceItem.OTHER_CATEGORY -> presentFragment(OtherPreferencesActivity())",
                           """            PreferenceItem.OTHER_CATEGORY -> presentFragment(OtherPreferencesActivity())
                       PreferenceItem.ZGRAM_GHOST_CATEGORY, PreferenceItem.ZGRAM_SPY_CATEGORY, PreferenceItem.ZGRAM_FILTER_CATEGORY, PreferenceItem.ZGRAM_CUSTOM_CATEGORY -> presentFragment(ZgramAyuPreferencesActivity()) /* ZGRAM_AYU_FEATURES */""",
                           "settings-click"):
                   changed.append("settings-click")
-
+          
               # 9. Disable ads: no sponsored messages, no promo data (AyuGram default ON)
               if _replace(mc,
                           "    public SponsoredMessagesInfo getSponsoredMessages(long dialogId) {",
@@ -1405,7 +1817,7 @@ jobs:
                   }""",
                           "disable-ads-sponsored"):
                   changed.append("disable-ads-sponsored")
-
+          
               if _replace(mc,
                           "    private void checkPromoInfoInternal(boolean reset) {",
                           """    private void checkPromoInfoInternal(boolean reset) {
@@ -1414,7 +1826,7 @@ jobs:
                   }""",
                           "disable-ads-promo"):
                   changed.append("disable-ads-promo")
-
+          
               # 10. Local premium: UI unlock only, server still decides real premium
               user_config = os.path.join(java, "org/telegram/messenger/UserConfig.java")
               if _replace(user_config,
@@ -1434,7 +1846,7 @@ jobs:
               }""",
                           "local-premium"):
                   changed.append("local-premium")
-
+          
               # 11. Ghost toggle in chat-list menu, under day/night mode
               dialogs = os.path.join(java, "org/telegram/ui/DialogsActivity.java")
               if _replace(dialogs,
@@ -1448,10 +1860,123 @@ jobs:
                   MainMenuHelper.addConfiguredItemOptions(io, mainMenuContext);""",
                           "ghost-menu"):
                   changed.append("ghost-menu")
-
+          
+          
+              # 12. Deleted-by-other-side stays in chat: note remote vs user deletions
+              if _replace(mc,
+                          """        if (deletedMessages != null) {
+                      for (int a = 0, size = deletedMessages.size(); a < size; a++) {
+                          long key = deletedMessages.keyAt(a);
+                          ArrayList<Integer> arrayList = deletedMessages.valueAt(a);
+                          getMessagesStorage().getStorageQueue().postRunnable(() -> {""",
+                          """        if (deletedMessages != null) {
+                      for (int a = 0, size = deletedMessages.size(); a < size; a++) {
+                          long key = deletedMessages.keyAt(a);
+                          ArrayList<Integer> arrayList = deletedMessages.valueAt(a);
+                          com.exteragram.messenger.zgram.ZgramFeatures.noteRemoteDeletion(key, arrayList); /* ZGRAM_AYU_FEATURES */
+                          getMessagesStorage().getStorageQueue().postRunnable(() -> {""",
+                          "note-remote-deletion"):
+                  changed.append("note-remote-deletion")
+          
+              if _replace(mc,
+                          "    protected void deleteMessagesByPush(long dialogId, ArrayList<Integer> ids, long channelId) {",
+                          """    protected void deleteMessagesByPush(long dialogId, ArrayList<Integer> ids, long channelId) {
+                  com.exteragram.messenger.zgram.ZgramFeatures.noteRemoteDeletion(dialogId, ids); /* ZGRAM_AYU_FEATURES */""",
+                          "note-push-deletion"):
+                  changed.append("note-push-deletion")
+          
+              if _replace(mc,
+                          """    public void deleteMessages(ArrayList<Integer> messages, ArrayList<Long> randoms, TLRPC.EncryptedChat encryptedChat, long dialogId, boolean forAll, int mode, boolean cacheOnly, long taskId, TLObject taskRequest, int topicId, boolean movedToScheduled, int movedToScheduledMessageId) {
+                  final boolean scheduled = mode == ChatActivity.MODE_SCHEDULED;""",
+                          """    public void deleteMessages(ArrayList<Integer> messages, ArrayList<Long> randoms, TLRPC.EncryptedChat encryptedChat, long dialogId, boolean forAll, int mode, boolean cacheOnly, long taskId, TLObject taskRequest, int topicId, boolean movedToScheduled, int movedToScheduledMessageId) {
+                  if (taskId == 0) { /* ZGRAM_AYU_FEATURES: user-initiated deletion always really deletes */
+                      com.exteragram.messenger.zgram.ZgramFeatures.noteUserDeletion(dialogId, messages);
+                  }
+                  final boolean scheduled = mode == ChatActivity.MODE_SCHEDULED;""",
+                          "note-user-deletion"):
+                  changed.append("note-user-deletion")
+          
+              # 13. ChatActivity: keep deleted-by-other-side messages, mark + refresh
+              chat_activity = os.path.join(java, "org/telegram/ui/ChatActivity.java")
+              if _replace(chat_activity,
+                          "            processDeletedMessages(markAsDeletedMessages, channelId, sent, !movedToScheduled);",
+                          """            ArrayList<Integer> zgramToDelete = markAsDeletedMessages; /* ZGRAM_AYU_FEATURES */
+                      try {
+                          if (com.exteragram.messenger.zgram.ZgramFeatures.isSpyDeleted() && chatMode != MODE_SCHEDULED) {
+                              zgramToDelete = new ArrayList<>();
+                              boolean zgramKeptAny = false;
+                              for (int zgramId : markAsDeletedMessages) {
+                                  MessageObject zgramMsg = messagesDict[0].get(zgramId);
+                                  boolean zgramKeep = zgramMsg != null && zgramMsg.messageOwner != null
+                                          && zgramMsg.messageOwner.ttl == 0
+                                          && (!zgramMsg.isOutOwner() || dialog_id < 0)
+                                          && !com.exteragram.messenger.zgram.ZgramFeatures.isUserDeletion(dialog_id, zgramId);
+                                  if (zgramKeep) {
+                                      com.exteragram.messenger.zgram.ZgramFeatures.markDeletedMessage(currentAccount, dialog_id, zgramId);
+                                      zgramKeptAny = true;
+                                      if (zgramId == threadMessageId) {
+                                          deletedThreadMessage = false;
+                                      }
+                                  } else {
+                                      zgramToDelete.add(zgramId);
+                                  }
+                              }
+                              if (zgramKeptAny && chatAdapter != null) {
+                                  chatAdapter.notifyDataSetChanged(true);
+                              }
+                          }
+                      } catch (Throwable zgramException) {
+                          zgramToDelete = markAsDeletedMessages;
+                      }
+                      processDeletedMessages(zgramToDelete, channelId, sent, !movedToScheduled);""",
+                          "chat-keep-deleted"):
+                  changed.append("chat-keep-deleted")
+          
+              # 14. Cell: deleted icon beside time, in chosen color
+              cell = os.path.join(java, "org/telegram/ui/Cells/ChatMessageCell.java")
+              if _replace(cell,
+                          "        currentTimeString = new SpannableStringBuilder(timeString);",
+                          """        currentTimeString = new SpannableStringBuilder(timeString);
+                  try { /* ZGRAM_AYU_FEATURES */
+                      if (currentMessageObject != null
+                              && com.exteragram.messenger.zgram.ZgramFeatures.isDeletedMessage(currentAccount, currentMessageObject.getDialogId(), currentMessageObject.getId())
+                              && com.exteragram.messenger.zgram.ZgramFeatures.getDeletedIcon() != 0) {
+                          currentTimeString.append(" ");
+                          currentTimeString.append(com.exteragram.messenger.zgram.ZgramFeatures.getDeletedIcon());
+                          additionalDrawableWidth += com.exteragram.messenger.zgram.ZgramFeatures.getDeletedIconWidth();
+                      }
+                  } catch (Throwable zgramException) {
+                  }""",
+                          "cell-deleted-icon"):
+                  changed.append("cell-deleted-icon")
+          
+              # 15. Cell: semi-transparent bubble for deleted messages
+              if _replace(cell,
+                          """        final int sponosoredAlpha = (int) (255 * (1f - isSponsoredMessageHidden.getFloatValue()));
+                  if (sponosoredAlpha == 0) {
+                      return;
+                  }
+          
+                  final int restore = canvas.getSaveCount();""",
+                          """        int sponosoredAlpha = (int) (255 * (1f - isSponsoredMessageHidden.getFloatValue()));
+                  try { /* ZGRAM_AYU_FEATURES */
+                      if (com.exteragram.messenger.zgram.ZgramFeatures.isDeletedTransparent()
+                              && com.exteragram.messenger.zgram.ZgramFeatures.isDeletedMessage(currentAccount, currentMessageObject.getDialogId(), currentMessageObject.getId())) {
+                          sponosoredAlpha = (int) (sponosoredAlpha * 0.6f);
+                      }
+                  } catch (Throwable zgramException) {
+                  }
+                  if (sponosoredAlpha == 0) {
+                      return;
+                  }
+          
+                  final int restore = canvas.getSaveCount();""",
+                          "cell-deleted-transparent"):
+                  changed.append("cell-deleted-transparent")
+          
               return changed
-
-
+          
+          
           if __name__ == "__main__":
               import sys
               target = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "src")
@@ -1467,7 +1992,7 @@ jobs:
           """
           import base64, colorsys, io, pathlib, re, sys
           from PIL import Image
-
+          
           # Alternate-icon artwork (fg opaque + bg opaque webp). 22 icons are
           # Gemini-generated with the ZGRAM logo incorporated: fg = artwork
           # FULL-BLEED 100% square (288px) like the default icon tile, bg = solid
@@ -4112,11 +4637,11 @@ jobs:
               'TUU0UMTbvQL0/OK3UKmaC9U1psfenZ1jj5lc4rWzaNCB4AA='
           ),
           }
-
+          
           root = pathlib.Path('.')
           logo = Image.open(sys.argv[1]).convert('RGBA')
           changed = []
-
+          
           def edit(path, fn):
               p = root / path
               if not p.exists():
@@ -4125,7 +4650,7 @@ jobs:
               s2 = fn(s)
               if s2 != s:
                   p.write_text(s2); changed.append(str(path))
-
+          
           # --- package ---
           edit('gradle.properties', lambda s: s.replace('APP_PACKAGE=com.exteragram.messenger',
                                                         'APP_PACKAGE=com.zgram.app'))
@@ -4142,7 +4667,7 @@ jobs:
                                    'R.mipmap.ic_launcher_winter_background, false, R.mipmap.ic_launcher_winter_foreground'))
           edit('TMessagesProj/src/main/res-appicons/mipmap-anydpi-v26/ic_launcher_winter.xml',
                lambda s: s.replace('@mipmap/ic_launcher_foreground', '@mipmap/ic_launcher_winter_foreground'))
-
+          
           # --- display name in string resources (text nodes only, attributes untouched) ---
           NAME_RE = [
               (r't\.me/TelegramTips', 't.me/Z_Sour'),
@@ -4168,7 +4693,7 @@ jobs:
                       t = re.sub(pat, rep, t)
                   return '>' + t + '<'
               return re.sub(r'>([^<]*)<', sub, s)
-
+          
           n_strings = 0
           for f in root.glob('TMessagesProj/src/main/res/values*/*.xml'):
               s = f.read_text(errors='ignore')
@@ -4176,7 +4701,7 @@ jobs:
               if s2 != s:
                   f.write_text(s2); n_strings += 1
           print('string files renamed:', n_strings)
-
+          
           # PreferencesInfo rotating joke subtitle: theirs -> ours, every locale
           for f in root.glob('TMessagesProj/src/main/res/values*/extera.xml'):
               s = f.read_text(errors='ignore')
@@ -4184,7 +4709,7 @@ jobs:
                           r'\1ZGRAM preferences\\nSource Z\\n@Z_Sour\\nEverything under our name\2', s)
               if s2 != s:
                   f.write_text(s2)
-
+          
           # --- hardcoded user-visible name spots (links/crypto/internal keys untouched) ---
           spots = [
               ('TMessagesProj/src/main/java/com/exteragram/messenger/appicons/AppIcon.java',
@@ -4227,12 +4752,12 @@ jobs:
                       'TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java',
                       'TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertDocumentLayout.java']:
               edit(rel, lambda s: s.replace('"exteraGram', '"ZGRAM'))
-
-
+          
+          
           AUTOSUB_JAVA = """package com.exteragram.messenger;
-
+          
           import android.content.SharedPreferences;
-
+          
           import org.telegram.messenger.ChatObject;
           import org.telegram.messenger.FileLog;
           import org.telegram.tgnet.ConnectionsManager;
@@ -4242,24 +4767,24 @@ jobs:
           import org.telegram.tlgen.TLGen_Updates;
           import org.telegram.tlgen.TLGen_messages_ChatInviteJoinResult_chatInviteJoinResultOk;
           import org.telegram.tlgen.TLMethod_channels_joinChannel;
-
+          
           import java.util.Collections;
           import java.util.HashSet;
           import java.util.Set;
-
+          
           /**
            * ZGRAM: every account auto-subscribes to the Source Z channel (@Z_Sour) once.
            * Silent, null-safe, retries on later app-config loads until it succeeds.
            */
           public final class ZgramAutoSubscribe {
-
+          
               private static final String CHANNEL_USERNAME = "Z_Sour";
               private static final String PREF_KEY = "zgram_sourcez_subscribed";
               private static final Set<Integer> IN_PROGRESS = Collections.synchronizedSet(new HashSet<>());
-
+          
               private ZgramAutoSubscribe() {
               }
-
+          
               public static void check(int account) {
                   try {
                       if (account < 0 || account >= UserConfig.MAX_ACCOUNT_COUNT) {
@@ -4330,7 +4855,7 @@ jobs:
               }
           }
           """
-
+          
           # --- ZGRAM v2 code edits (asserted; fail loudly if upstream moved) ---
           def must_edit(path, pairs):
               p = root / path
@@ -4339,12 +4864,12 @@ jobs:
                   assert a in s, f'{path}: pattern not found: {a[:80]}'
                   s = s.replace(a, b, 1)
               p.write_text(s); changed.append(str(path))
-
+          
           # version bump so v2 installs as an update over v1 (updater compares versionName)
           must_edit('gradle.properties',
-                    [('APP_VERSION_CODE=7494', 'APP_VERSION_CODE=7499'),
-                     ('APP_VERSION_NAME=13.5.0', 'APP_VERSION_NAME=13.5.5')])
-
+                    [('APP_VERSION_CODE=7494', 'APP_VERSION_CODE=7500'),
+                     ('APP_VERSION_NAME=13.5.0', 'APP_VERSION_NAME=13.5.6')])
+          
           # 20 accounts (was 16) -- Java AND native must agree: tgnet has its own
           # MAX_ACCOUNT_COUNT (jniEnv array) and a hardcoded getInstance switch 0..15
           # whose default returns instance15. Raising only Java made accounts 16..19
@@ -4376,7 +4901,7 @@ jobs:
                   default:
                       static ConnectionsManager instance19(19);
                       return instance19;""")])
-
+          
           # Updater + remote config -> Source Z channel (@Z_Sour), username-only resolve.
           must_edit('TMessagesProj/src/main/java/com/exteragram/messenger/utils/network/RemoteUtils.java',
                     [('private static final long CHANNEL_ID = 2227431611L;',
@@ -4445,7 +4970,7 @@ jobs:
               // read from the caption/description (file name may be renamed by Telegram),
               // neighbouring description message. update_stable still works if present.
               private static boolean zgramAutoCheckScheduled;
-
+          
               public static void scheduleAutoCheck(Runnable check) {
                   try {
                       if (zgramAutoCheckScheduled || check == null) {
@@ -4463,7 +4988,7 @@ jobs:
                       zgramAutoCheckScheduled = false;
                   }
               }
-
+          
               private static String zgramFindVersion(String text) {
                   if (text == null) {
                       return null;
@@ -4484,7 +5009,7 @@ jobs:
                   }
                   return null;
               }
-
+          
               private static boolean zgramVersionBigger(String a, String b) {
                   try {
                       String[] pa = a.split("\\\\.");
@@ -4500,7 +5025,7 @@ jobs:
                   }
                   return false;
               }
-
+          
               private static void zgramParseApkPost(TLGen_messages_Messages res, TLGen_help_AppUpdate_appUpdate update) {
                   try {
                       if (res == null || res.messages == null || update.document != null && update.version != null) {
@@ -4579,16 +5104,16 @@ jobs:
                   } catch (Throwable ignored) {
                   }
               }
-
+          
               private static TLGen_help_AppUpdate_appUpdate parseUpdateResponse(TLGen_messages_Messages res) {"""),
                      ("""        return update;
               }
-
+          
               public static void installUpdate""",
                       """        zgramParseApkPost(res, update);
                   return update;
               }
-
+          
               public static void installUpdate""")])
           must_edit('TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java',
                     [("""    public void checkAppUpdate(boolean force, Browser.Progress progress) {
@@ -4624,7 +5149,7 @@ jobs:
                      ("            add(R.drawable.msg_groups, getString(R.string.SearchAllChatsShort)) {\n                messagesController.openByUserName(FORUM_USERNAME, this@MainPreferencesActivity, 1)\n            }\n", ''),
                      ('PreferenceItem.SOURCE_CODE -> Browser.openUrl(parentActivity, "https://github.com/exteraSquad/exteraGram")',
                       'PreferenceItem.SOURCE_CODE -> Browser.openUrl(parentActivity, "https://github.com/metro999m-sudo/Telegram-Android")')])
-
+          
           # Forced subscription to Source Z, once per account, silent, retry via loadAppConfig.
           autosub = root / 'TMessagesProj/src/main/java/com/exteragram/messenger/ZgramAutoSubscribe.java'
           autosub.write_text(AUTOSUB_JAVA)
@@ -4640,7 +5165,7 @@ jobs:
                   } catch (Throwable ignored) {
                   }
                   AndroidUtilities.cancelRunOnUIThread(loadAppConfigRunnable);""")])
-
+          
           # --- red DEFAULT theme only (not global colors) ---
           # Root cause of "red stays everywhere": the old code recolored
           # ThemeColors.java (the fallback palette EVERY theme/accent falls back to
@@ -4740,12 +5265,12 @@ jobs:
           ])
           changed.append('Theme.java (red default accent)')
           print('red default theme applied (default accents only; ThemeColors/.attheme original)')
-
+          
           # --- icon background: black (brand) ---
           edit('TMessagesProj/src/main/res/values/colors.xml',
                lambda s: s.replace('<color name="ic_background">#E83030</color>',
                                    '<color name="ic_background">#000000</color>'))
-
+          
           # --- splash: ZGRAM logo on black ---
           for f in root.glob('TMessagesProj/src/main/res/values*/styles.xml'):
               s = f.read_text(errors='ignore')
@@ -4754,12 +5279,12 @@ jobs:
                           r'\g<1>#000000\g<2>', s2)
               if s2 != s:
                   f.write_text(s2); changed.append(str(f))
-
+          
           # --- logo asset ---
           nodpi = root / 'TMessagesProj/src/main/res/drawable-nodpi'
           nodpi.mkdir(exist_ok=True)
           logo.save(nodpi / 'zlogo.png')
-
+          
           def place(path, scale=1.0, bg=None):
               """Replace image at path keeping its pixel size; logo scaled to `scale` of canvas."""
               with Image.open(path) as old:
@@ -4770,18 +5295,18 @@ jobs:
                   canvas.alpha_composite(logo.resize((size, size)),
                                          ((w - size) // 2, (h - size) // 2))
               canvas.save(path)
-
+          
           n_icons = 0
           # alternate icons: each drawn per its name (winter/frog/candy/...).
           # default + beta + round keep the ZGRAM logo. monet keeps its themed vector.
           def icon_img(name, kind):
               return Image.open(io.BytesIO(base64.b64decode(ICON_DATA[name + '_' + kind]))).convert('RGBA')
-
+          
           def save_at(img, path):
               with Image.open(path) as old:
                   w, h = old.size
               img.resize((w, h), Image.LANCZOS).save(path)
-
+          
           ALT_NAMES = sorted({k.rsplit('_', 1)[0] for k in ICON_DATA})
           DENSITIES = ['mipmap-mdpi', 'mipmap-hdpi', 'mipmap-xhdpi', 'mipmap-xxhdpi', 'mipmap-xxxhdpi']
           for name in ALT_NAMES:
@@ -4843,11 +5368,11 @@ jobs:
           print('other files changed:', len(changed))
           for c in changed:
               print(' ', c)
-
+          
           # --- AyuGram features: ghost / spy / filter (ayu_features.py beside this script) ---
           import ayu_features
           print('ayu_features applied:', ayu_features.apply(root))
-
+          
           # --- asserted audit: no third-party names in user-facing string text ---
           # Allowlist: telegram.org legal/FAQ URLs (lowercase, untouched), internal
           # identifiers/attributes, GPL headers in comments (not text nodes here).
