@@ -4342,8 +4342,8 @@ jobs:
 
           # version bump so v2 installs as an update over v1 (updater compares versionName)
           must_edit('gradle.properties',
-                    [('APP_VERSION_CODE=7494', 'APP_VERSION_CODE=7497'),
-                     ('APP_VERSION_NAME=13.5.0', 'APP_VERSION_NAME=13.5.3')])
+                    [('APP_VERSION_CODE=7494', 'APP_VERSION_CODE=7499'),
+                     ('APP_VERSION_NAME=13.5.0', 'APP_VERSION_NAME=13.5.5')])
 
           # 20 accounts (was 16) -- Java AND native must agree: tgnet has its own
           # MAX_ACCOUNT_COUNT (jniEnv array) and a hardcoded getInstance switch 0..15
@@ -4433,6 +4433,180 @@ jobs:
                           callback.run(null, error);
                           return;
                       }""")])
+          # Simple update posting: APK + description in @Z_Sour, no control message.
+          # Fallback parser + periodic auto-check (on open/resume already, every 15 min
+          # while the app is alive, non-force throttle 5 min). Same-version pending
+          # update is not re-prompted (LaunchActivity) and "remind later" snoozes 1h.
+          must_edit('TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdaterUtils.java',
+                    [('    private static TLGen_help_AppUpdate_appUpdate parseUpdateResponse(TLGen_messages_Messages res) {',
+                      """
+              // ZGRAM: posting an update = APK file + description in @Z_Sour only.
+              // No control message needed: latest ZGRAM .apk post wins, version is
+              // read from the caption/description (file name may be renamed by Telegram),
+              // neighbouring description message. update_stable still works if present.
+              private static boolean zgramAutoCheckScheduled;
+
+              public static void scheduleAutoCheck(Runnable check) {
+                  try {
+                      if (zgramAutoCheckScheduled || check == null) {
+                          return;
+                      }
+                      zgramAutoCheckScheduled = true;
+                      AndroidUtilities.runOnUIThread(() -> {
+                          zgramAutoCheckScheduled = false;
+                          try {
+                              check.run();
+                          } catch (Throwable ignored) {
+                          }
+                      }, 15 * 60 * 1000L);
+                  } catch (Throwable ignored) {
+                      zgramAutoCheckScheduled = false;
+                  }
+              }
+
+              private static String zgramFindVersion(String text) {
+                  if (text == null) {
+                      return null;
+                  }
+                  String[] patterns = {
+                          "(?i)zgram[^0-9]{0,12}(\\\\d+\\\\.\\\\d+\\\\.\\\\d+)",
+                          "(?i)(?:version|إصدار|اصدار|v)\\\\s*[:\\\\-]?\\\\s*(\\\\d+\\\\.\\\\d+\\\\.\\\\d+)",
+                          "(\\\\d+\\\\.\\\\d+\\\\.\\\\d+)"
+                  };
+                  for (String pattern : patterns) {
+                      try {
+                          java.util.regex.Matcher m = java.util.regex.Pattern.compile(pattern).matcher(text);
+                          if (m.find()) {
+                              return m.group(1);
+                          }
+                      } catch (Throwable ignored) {
+                      }
+                  }
+                  return null;
+              }
+
+              private static boolean zgramVersionBigger(String a, String b) {
+                  try {
+                      String[] pa = a.split("\\\\.");
+                      String[] pb = b.split("\\\\.");
+                      for (int i = 0; i < Math.max(pa.length, pb.length); i++) {
+                          int na = i < pa.length ? Integer.parseInt(pa[i]) : 0;
+                          int nb = i < pb.length ? Integer.parseInt(pb[i]) : 0;
+                          if (na != nb) {
+                              return na > nb;
+                          }
+                      }
+                  } catch (Throwable ignored) {
+                  }
+                  return false;
+              }
+
+              private static void zgramParseApkPost(TLGen_messages_Messages res, TLGen_help_AppUpdate_appUpdate update) {
+                  try {
+                      if (res == null || res.messages == null || update.document != null && update.version != null) {
+                          return;
+                      }
+                      TLRPC.Message bestMsg = null;
+                      TLRPC.Message bestTextMsg = null;
+                      TLRPC.Document bestDoc = null;
+                      String bestVersion = null;
+                      for (TLRPC.Message msg : res.messages) {
+                          try {
+                              if (!(msg instanceof TLRPC.TL_message) || msg.media == null) {
+                                  continue;
+                              }
+                              TLRPC.Document document = TLMessageMediaHelper.getDocument(msg.media);
+                              if (document == null) {
+                                  continue;
+                              }
+                              String fileName = FileLoader.getDocumentFileName(document);
+                              if (fileName == null || !fileName.toLowerCase().endsWith(".apk")) {
+                                  continue;
+                              }
+                              TLRPC.Message neighbor = null;
+                              int[] deltas = {1, 2, 3, 4, 5, -1, -2, -3, -4, -5};
+                              for (int delta : deltas) {
+                                  for (TLRPC.Message other : res.messages) {
+                                      if (other instanceof TLRPC.TL_message && other.id == msg.id + delta
+                                              && other.message != null && !other.message.trim().isEmpty()
+                                              && !other.message.startsWith("update_")
+                                              && !other.message.startsWith(RemoteUtils.REMOTE_CONFIG_TAG)) {
+                                          neighbor = other;
+                                          break;
+                                      }
+                                  }
+                                  if (neighbor != null) {
+                                      break;
+                                  }
+                              }
+                              String caption = msg.message;
+                              String haystack = (fileName + " " + (caption == null ? "" : caption) + " "
+                                      + (neighbor == null ? "" : neighbor.message)).toLowerCase();
+                              if (!haystack.contains("zgram")) {
+                                  continue;
+                              }
+                              String version = zgramFindVersion(fileName);
+                              if (version == null) {
+                                  version = zgramFindVersion(caption);
+                              }
+                              if (version == null && neighbor != null) {
+                                  version = zgramFindVersion(neighbor.message);
+                              }
+                              if (version == null) {
+                                  continue;
+                              }
+                              if (bestVersion == null || zgramVersionBigger(version, bestVersion)
+                                      || version.equals(bestVersion) && msg.id > bestMsg.id) {
+                                  bestMsg = msg;
+                                  bestDoc = document;
+                                  bestVersion = version;
+                                  bestTextMsg = caption != null && !caption.trim().isEmpty() ? msg : neighbor;
+                              }
+                          } catch (Throwable ignored) {
+                          }
+                      }
+                      if (bestDoc != null && bestVersion != null) {
+                          update.id = bestMsg.id;
+                          update.version = bestVersion;
+                          update.document = bestDoc;
+                          update.flags |= 2;
+                          update.can_not_skip = false;
+                          if (bestTextMsg != null && bestTextMsg.message != null) {
+                              update.text = bestTextMsg.message;
+                              update.entities = bestTextMsg.entities;
+                          }
+                      }
+                  } catch (Throwable ignored) {
+                  }
+              }
+
+              private static TLGen_help_AppUpdate_appUpdate parseUpdateResponse(TLGen_messages_Messages res) {"""),
+                     ("""        return update;
+              }
+
+              public static void installUpdate""",
+                      """        zgramParseApkPost(res, update);
+                  return update;
+              }
+
+              public static void installUpdate""")])
+          must_edit('TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java',
+                    [("""    public void checkAppUpdate(boolean force, Browser.Progress progress) {
+                  if (!force) {
+                      long now = System.currentTimeMillis();
+                      if (Math.abs(now - SharedConfig.lastUpdateCheckTime) < TimeUnit.MINUTES.toMillis(30)""",
+                      """    public void checkAppUpdate(boolean force, Browser.Progress progress) {
+                  try {
+                      UpdaterUtils.scheduleAutoCheck(() -> {
+                          if (!isFinishing() && !isDestroyed()) {
+                              checkAppUpdate(false);
+                          }
+                      });
+                  } catch (Throwable ignored) {
+                  }
+                  if (!force) {
+                      long now = System.currentTimeMillis();
+                      if (Math.abs(now - SharedConfig.lastUpdateCheckTime) < TimeUnit.MINUTES.toMillis(5)""")])
           must_edit('TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java',
                     [('public static String GITHUB_APP_URL = "https://github.com/exteraSquad/exteraGram/releases/latest";',
                       'public static String GITHUB_APP_URL = "https://github.com/metro999m-sudo/Telegram-Android/releases/latest";'),
@@ -4467,45 +4641,105 @@ jobs:
                   }
                   AndroidUtilities.cancelRunOnUIThread(loadAppConfigRunnable);""")])
 
-          # --- red default theme: blue hues -> red in default colors + day/night themes ---
-          def blue_to_red(r, g, b):
-              h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
-              if 0.52 <= h <= 0.72 and s > 0.18:      # blue/cyan family only
-                  r2, g2, b2 = colorsys.hsv_to_rgb(0.995, s, v)
-                  return round(r2 * 255), round(g2 * 255), round(b2 * 255)
-              return r, g, b
-
-          def recolor_hex(m):
-              val = int(m.group(1), 16)
-              a, r, g, b = (val >> 24) & 255, (val >> 16) & 255, (val >> 8) & 255, val & 255
-              r, g, b = blue_to_red(r, g, b)
-              return '0x%02x%02x%02x%02x' % (a, r, g, b)
-
-          p = root / 'TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ThemeColors.java'
-          s = p.read_text()
-          s2 = re.sub(r'0x([0-9a-fA-F]{8})\b', recolor_hex, s)
-          assert s2 != s
-          p.write_text(s2); changed.append(str(p))
-
-          for theme_file in ['day.attheme', 'night.attheme']:
-              p = root / 'TMessagesProj/src/main/assets' / theme_file
-              out = []
-              for line in p.read_text().splitlines():
-                  if '=' in line:
-                      key, _, val = line.partition('=')
-                      try:
-                          n = int(val.strip())
-                      except ValueError:
-                          out.append(line); continue
-                      u = n & 0xFFFFFFFF
-                      a, r, g, b = (u >> 24) & 255, (u >> 16) & 255, (u >> 8) & 255, u & 255
-                      r, g, b = blue_to_red(r, g, b)
-                      u2 = (a << 24) | (r << 16) | (g << 8) | b
-                      out.append('%s=%d' % (key, u2 - 0x100000000 if u2 >= 0x80000000 else u2))
-                  else:
-                      out.append(line)
-              p.write_text('\n'.join(out) + '\n'); changed.append(str(p))
-          print('red theme applied (ThemeColors + day/night)')
+          # --- red DEFAULT theme only (not global colors) ---
+          # Root cause of "red stays everywhere": the old code recolored
+          # ThemeColors.java (the fallback palette EVERY theme/accent falls back to
+          # for keys it does not define, and the accent-shift base) plus the optional
+          # day/night .attheme files. Accent shifting only moves colors within 30
+          # degrees of the theme's blue accent base, so the baked-in red fallbacks
+          # survived every other theme/accent the user picked.
+          # Fix: ThemeColors and all .attheme files stay original. Red is now just
+          # the default accent of the default themes, through the normal accent
+          # mechanism: fresh install / reset-to-defaults = red; picking any other
+          # theme or accent color renders exactly that choice; picking the default
+          # theme + its home accent again brings red back.
+          # Day default = "Blue" (bluebubbles.attheme, internal key kept for saved
+          # prefs): its home accent (id 99) becomes brand red, and
+          # firstAccentIsDefault is dropped so colors come from the theme file +
+          # accent shift instead of the ThemeColors shortcut in getColorFromTable.
+          # Night default = "Dark Blue": default accent becomes its existing red
+          # accent (id 7, 0xffd34324) when the user has not saved an accent choice.
+          must_edit('TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java', [
+              ("""        themeInfo.name = "Blue";
+                  themeInfo.assetName = "bluebubbles.attheme";
+                  themeInfo.previewBackgroundColor = 0xff95beec;
+                  themeInfo.previewInColor = 0xffffffff;
+                  themeInfo.previewOutColor = 0xffd0e6ff;
+                  themeInfo.firstAccentIsDefault = true;
+                  themeInfo.currentAccentId = DEFALT_THEME_ACCENT_ID;""",
+               """        themeInfo.name = "Blue";
+                  themeInfo.assetName = "bluebubbles.attheme";
+                  themeInfo.previewBackgroundColor = 0xfff3c6c0;
+                  themeInfo.previewInColor = 0xffffffff;
+                  themeInfo.previewOutColor = 0xfff9dedc;
+                  themeInfo.currentAccentId = DEFALT_THEME_ACCENT_ID;"""),
+              # home accent (id 99, first entry) blue -> ZGRAM red; other accents untouched
+              ('0xFF5890C5', '0xFFD64545'),
+              # home accent outgoing-bubble tints: green -> light red gradient
+              ('0xFFB8E18D', '0xFFF2C6C0'),
+              ("""                new int[]    { 0x00000000,                     0xFFF2FBC9,""",
+               """                new int[]    { 0xFFF9DEDC,                     0xFFF2FBC9,"""),
+              # night default theme preview follows its red default accent
+              ("""        themeInfo.name = "Dark Blue";
+                  themeInfo.assetName = "darkblue.attheme";
+                  themeInfo.previewBackgroundColor = 0xff5f6e82;
+                  themeInfo.previewInColor = 0xff76869c;
+                  themeInfo.previewOutColor = 0xff82a8e3;
+                  themeInfo.sortIndex = 3;""",
+               """        themeInfo.name = "Dark Blue";
+                  themeInfo.assetName = "darkblue.attheme";
+                  themeInfo.previewBackgroundColor = 0xff5f6e82;
+                  themeInfo.previewInColor = 0xff76869c;
+                  themeInfo.previewOutColor = 0xffe8a598;
+                  themeInfo.currentAccentId = 7;
+                  themeInfo.sortIndex = 3;"""),
+              # saved-accent load: no saved choice -> Blue home (99, red) / Dark Blue red (7);
+              # a saved user choice always wins
+              ('info.currentAccentId = themeConfig.getInt("accent_current_" + info.assetName, info.firstAccentIsDefault ? DEFALT_THEME_ACCENT_ID : 0);',
+               'info.currentAccentId = themeConfig.getInt("accent_current_" + info.assetName, "Blue".equals(info.name) ? DEFALT_THEME_ACCENT_ID : "Dark Blue".equals(info.name) ? 7 : info.firstAccentIsDefault ? DEFALT_THEME_ACCENT_ID : 0);'),
+              ('info.currentAccentId = info.firstAccentIsDefault ? DEFALT_THEME_ACCENT_ID : 0;',
+               'info.currentAccentId = "Blue".equals(info.name) ? DEFALT_THEME_ACCENT_ID : "Dark Blue".equals(info.name) ? 7 : info.firstAccentIsDefault ? DEFALT_THEME_ACCENT_ID : 0;'),
+              # legacy "Dark" migration also lands on the red night accent
+              ("""            } else if ("Dark".equals(theme)) {
+                          applyingTheme = themeDarkBlue;
+                          applyingTheme.currentAccentId = 9;""",
+               """            } else if ("Dark".equals(theme)) {
+                          applyingTheme = themeDarkBlue;
+                          applyingTheme.currentAccentId = 7;"""),
+              ("""            } else if ("Dark".equals(theme)) {
+                          currentNightTheme = themeDarkBlue;
+                          themeDarkBlue.currentAccentId = 9;""",
+               """            } else if ("Dark".equals(theme)) {
+                          currentNightTheme = themeDarkBlue;
+                          themeDarkBlue.currentAccentId = 7;"""),
+          ])
+          # home accent keeps the default-wallpaper sentinel (deletes wallpaper keys)
+          # even though firstAccentIsDefault is gone: 4 background fields
+          _p = root / 'TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java'
+          _s = _p.read_text()
+          _old = 'if (firstAccentIsDefault && themeAccent.id == DEFALT_THEME_ACCENT_ID) {'
+          assert _s.count(_old) == 4, _s.count(_old)
+          _p.write_text(_s.replace(_old,
+              'if ((firstAccentIsDefault || name.equals("Blue")) && themeAccent.id == DEFALT_THEME_ACCENT_ID) {'))
+          # home chat-theme preview: night item follows the red night default accent
+          _p = root / 'TMessagesProj/src/main/java/org/telegram/ui/ActionBar/EmojiThemes.java'
+          _s = _p.read_text()
+          _old = """        nightBlue.themeInfo = Theme.getTheme("Dark Blue");
+                  nightBlue.accentId = 0;"""
+          assert _s.count(_old) == 2, _s.count(_old)
+          _p.write_text(_s.replace(_old, _old.replace('accentId = 0', 'accentId = 7')))
+          # keep the theme-changed hint / preview default-color behavior for the
+          # default theme now that firstAccentIsDefault is gone
+          must_edit('TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java', [
+              ('if (!themeInfo.firstAccentIsDefault || themeAccent == null || themeAccent.id != Theme.DEFALT_THEME_ACCENT_ID) {',
+               'if ((!themeInfo.firstAccentIsDefault && !"Blue".equals(themeInfo.name)) || themeAccent == null || themeAccent.id != Theme.DEFALT_THEME_ACCENT_ID) {'),
+          ])
+          must_edit('TMessagesProj/src/main/java/org/telegram/ui/ThemePreviewActivity.java', [
+              ('if (colorType == 3 && applyingTheme.firstAccentIsDefault && num == 0) {',
+               'if (colorType == 3 && (applyingTheme.firstAccentIsDefault || "Blue".equals(applyingTheme.name)) && num == 0) {'),
+          ])
+          changed.append('Theme.java (red default accent)')
+          print('red default theme applied (default accents only; ThemeColors/.attheme original)')
 
           # --- icon background: black (brand) ---
           edit('TMessagesProj/src/main/res/values/colors.xml',
