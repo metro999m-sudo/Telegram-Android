@@ -10924,9 +10924,122 @@ class InstagramReelsPlugin(BasePlugin):
         except Exception:
             pass
 
+
+    def _provider(self) -> int:
+        try:
+            return 1 if int(self.get_setting("provider", 0) or 0) == 1 else 0
+        except Exception:
+            return 0
+
+    def _provider_changed(self, value):
+        try:
+            self.set_setting("provider", 1 if int(value or 0) == 1 else 0)
+        except Exception:
+            pass
+        self._reload_settings()
+
+    def _open_twitter(self, view=None):
+        def show():
+            act = self._activity()
+            if act is None:
+                _show_error("Open a chat first, then try again")
+                return
+            try:
+                dens = float(act.getResources().getDisplayMetrics().density)
+            except Exception:
+                dens = 2.0
+            dp = lambda v: int(v * dens)
+            refs = []
+            root = LinearLayout(act)
+            root.setOrientation(LinearLayout.VERTICAL)
+            root.setBackgroundColor(Color.BLACK)
+            bar = LinearLayout(act)
+            bar.setOrientation(LinearLayout.HORIZONTAL)
+            bar.setGravity(Gravity.CENTER_VERTICAL)
+            bar.setPadding(dp(16), dp(24), dp(8), 0)
+            title = TextView(act)
+            title.setText(JavaString("تويتر"))
+            title.setTextColor(Color.WHITE)
+            title.setTextSize(17)
+            title.setTypeface(Typeface.DEFAULT_BOLD)
+            bar.addView(title, LinearLayout.LayoutParams(0, -2, 1.0))
+            wv = WebView(act)
+            back = TextView(act)
+            back.setText(JavaString("\u2190"))
+            back.setTextColor(Color.WHITE)
+            back.setTextSize(20)
+            back.setGravity(Gravity.CENTER)
+            def go_back(v=None):
+                try:
+                    if wv.canGoBack():
+                        wv.goBack()
+                except Exception:
+                    pass
+            c1 = _Click(go_back); refs.append(c1)
+            back.setOnClickListener(c1)
+            bar.addView(back, LinearLayout.LayoutParams(dp(48), dp(48)))
+            close = TextView(act)
+            close.setText(JavaString("\u2715"))
+            close.setTextColor(Color.WHITE)
+            close.setTextSize(20)
+            close.setGravity(Gravity.CENTER)
+            dlg = Dialog(act, THEME_BLACK_NO_TITLE_FULLSCREEN)
+            def do_close(v=None):
+                try:
+                    CookieManager.getInstance().flush()
+                except Exception:
+                    pass
+                try:
+                    dlg.dismiss()
+                except Exception:
+                    pass
+            c2 = _Click(do_close); refs.append(c2)
+            close.setOnClickListener(c2)
+            bar.addView(close, LinearLayout.LayoutParams(dp(48), dp(48)))
+            root.addView(bar, LinearLayout.LayoutParams(-1, -2))
+            st = wv.getSettings()
+            st.setJavaScriptEnabled(True)
+            st.setDomStorageEnabled(True)
+            try:
+                st.setMediaPlaybackRequiresUserGesture(False)
+            except Exception:
+                pass
+            wv.setWebViewClient(WebViewClient())
+            try:
+                cm = CookieManager.getInstance()
+                cm.setAcceptCookie(True)
+                cm.setAcceptThirdPartyCookies(wv, True)
+            except Exception:
+                pass
+            root.addView(wv, LinearLayout.LayoutParams(-1, 0, 1.0))
+            dlg.setContentView(root)
+            def on_dismiss():
+                try:
+                    CookieManager.getInstance().flush()
+                except Exception:
+                    pass
+                try:
+                    wv.stopLoading()
+                    root.removeAllViews()
+                    wv.destroy()
+                except Exception:
+                    pass
+                self._tw_refs = []
+                self._tw_dialog = None
+            d1 = _Dismiss(on_dismiss); refs.append(d1)
+            dlg.setOnDismissListener(d1)
+            self._tw_refs = refs
+            self._tw_dialog = dlg
+            dlg.show()
+            wv.loadUrl("https://x.com/home")
+        run_on_ui_thread(show)
+
     def _nav_tap(self):
         try:
-            self._open_explore()
+            if self._provider() == 1:
+                self._open_twitter()
+            else:
+                self._open_explore()
         except Exception:
             self.log("nav tap failed")
 
@@ -10942,6 +11055,8 @@ class InstagramReelsPlugin(BasePlugin):
             self.log("Instagram pushed back, pausing background loading for %d s" % wait)
 
     def warm_on_screen(self, rebuilt: bool):
+        if self._provider() == 1:
+            return
         if not self.get_setting("nav_prewarm", True) or not self.sessionid():
             return
         if self._reels_open():
@@ -10959,6 +11074,8 @@ class InstagramReelsPlugin(BasePlugin):
         run_on_ui_thread(lambda: self._warm_explore(), delay=delay) if delay else self._warm_explore()
 
     def _warm_explore(self, force: bool = False):
+        if self._provider() == 1:
+            return
         if not self.sessionid() or not self.get_setting("nav_reels", True):
             return
         now = time.time()
@@ -11739,7 +11856,7 @@ class InstagramReelsPlugin(BasePlugin):
         self._reload_settings()
 
     _DEFAULT_SETTINGS = {
-        "feed_source": 0, "report_seen": True, "build_queue": True, "queue_limit": "30",
+        "provider": 0, "feed_source": 0, "report_seen": True, "build_queue": True, "queue_limit": "30",
         "start_sound": True, "loop": True, "fill_screen": True, "show_caption": True,
         "video_quality": 0,
         "nav_prewarm": True, "prefetch": True, "prefetch_files": True,
@@ -11881,6 +11998,11 @@ class InstagramReelsPlugin(BasePlugin):
             cache_sub = _L("set_clear_free", "Frees %s now") % self._size_label(int(round(cache_mb)))
 
         rows = [
+            self._section("المزود"),
+            Selector(key="provider", text="اختيار المزود", default=0,
+                     items=["إنستجرام", "تويتر"], icon="msg_list",
+                     subtext="المزود اللي بيفتح من زر الريلز. التبديل بيشتغل من أول فتح جاي.",
+                     on_change=self._provider_changed),
             self._section(_L("hdr_account", "Account")),
             Text(text=_L("set_login", "Log in") if not signed else _L("set_logout", "Log out"),
                  subtext=acct_sub, icon="msg_contacts", accent=not signed, red=signed,
