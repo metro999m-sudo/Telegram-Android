@@ -10900,7 +10900,7 @@ class InstagramReelsPlugin(BasePlugin):
             except Exception:
                 _CARD[0] = None
             self._nav_call("setHandlers", _Run(self._nav_tap), _Run(lambda: None))
-            self._nav_call("setEnabled", bool(self.get_setting("nav_reels", True)))
+            self._nav_call("setEnabled", True)  # ZGRAM native: tab always shown
             self._nav_call("setChatBar", bool(self.get_setting("chat_bar", False)))
             self._nav_call("start")
         except Exception:
@@ -10918,7 +10918,7 @@ class InstagramReelsPlugin(BasePlugin):
 
     def _nav_set_enabled(self, value):
         try:
-            self._nav_call("setEnabled", bool(value))
+            self._nav_call("setEnabled", True)  # ZGRAM native: cannot hide tab
             if value:
                 self._warm_explore()
         except Exception:
@@ -10926,6 +10926,13 @@ class InstagramReelsPlugin(BasePlugin):
 
 
     def _provider(self) -> int:
+        # Native app setting (chat settings «اختيار المزود») wins.
+        try:
+            prefs = ApplicationLoader.applicationContext.getSharedPreferences("zgramayu", 0)
+            if prefs.contains("reels_provider"):
+                return 1 if int(prefs.getInt("reels_provider", 0)) == 1 else 0
+        except Exception:
+            pass
         try:
             return 1 if int(self.get_setting("provider", 0) or 0) == 1 else 0
         except Exception:
@@ -11076,7 +11083,7 @@ class InstagramReelsPlugin(BasePlugin):
     def _warm_explore(self, force: bool = False):
         if self._provider() == 1:
             return
-        if not self.sessionid() or not self.get_setting("nav_reels", True):
+        if not self.sessionid():  # ZGRAM native tab always on
             return
         now = time.time()
         if now < self._ig_block_until:
