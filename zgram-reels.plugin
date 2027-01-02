@@ -31,7 +31,7 @@ from java.chaquopy import dynamic_proxy
 from java.io import FileOutputStream
 from java.lang import Runnable, String as JavaString
 
-_AR = {'acct_not_signed': 'مش مسجل دخول', 'acct_signed_in': 'مسجل دخول', 'auto_scroll': 'تمرير تلقائي', 'btn_cancel': 'إلغاء', 'btn_clear': 'مسح', 'btn_reset': 'إعادة تعيين', 'hdr_about': 'حول', 'hdr_account': 'الحساب', 'hdr_data': 'البيانات والتخزين', 'hdr_developer': 'خيارات المطور', 'hdr_feed': 'الفيد', 'hdr_playback': 'التشغيل', 'hdr_telegram': 'المحادثات', 'need_chat': 'افتح شات الأول', 'set_build_queue': 'تجميع ريلز الشات في قائمة', 'set_build_queue_sub': 'فتح ريل من رسالة بيجمع باقي روابط الريلز المحملة في الشات ده.', 'set_cache_size': 'حجم كاش الفيديو', 'set_card_caption': 'إظهار صاحب الريل تحت الكروت', 'set_card_caption_sub': 'مقفول: من غير وصف.', 'set_card_options': 'خيارات الكروت', 'set_card_options_sub': 'خط الرد وزر القائمة وفتح الروابط', 'set_card_tap': 'فتح كروت الريلز هنا', 'set_card_tap_sub': 'اضغط ريل متشارك في شات عشان يشتغل هنا.', 'set_chat_bar': 'زر الريلز في الشاتات', 'set_chat_bar_sub': 'زر عائم في الشاتات.', 'set_clear_cache': 'مسح الكاش', 'set_clear_confirm': 'تمسح الكاش؟', 'set_clear_confirm_sub': 'هيحرر %s. أي حاجة تتمسح هتتنزل تاني لما تتفرج.', 'set_clear_free': 'هيحرر %s دلوقتي', 'set_clear_none': 'مفيش حاجة دلوقتي', 'set_clear_sub': 'بيمسح الفيديوهات المحملة والروابط المحلولة.', 'set_copy_log': 'نسخ السجل', 'set_copy_log_sub': 'بينسخ آخر خطوات. الصقه في شات الدعم.', 'set_dev_hint': 'اضغط سبع مرات لخيارات المطور', 'set_dev_unlocked': 'خيارات المطور مفتوحة', 'set_direct': 'بث مباشر', 'set_direct_sub': 'بيشتغل من السيرفر مباشرة. مقفول بيعدي على الكاش المحلي الأول.', 'set_feed_explore': 'استكشاف (نفسه للكل)', 'set_feed_mine': 'ريلز حسابي (مخصص ليك)', 'set_feed_source': 'مصدر الفيد', 'set_fill_screen': 'ملء الشاشة', 'set_fill_screen_sub': 'بيقص الحواف عشان يملأ الشاشة. مقفول بيظهر الكادر كله.', 'set_graphql': 'معرّف GraphQL', 'set_graphql_sub': 'غيّره بس لو الريلز وقفت وعندك واحد أحدث.', 'set_intercept': 'فتح روابط الريلز هنا', 'set_intercept_sub': 'الرابط في الشات بيفتح المشغل مش المتصفح. أعد تشغيل النسخة بعدها.', 'set_login': 'تسجيل الدخول', 'set_logout': 'تسجيل الخروج', 'set_logout_confirm': 'تسجل خروج؟', 'set_logout_confirm_sub': 'الجلسة المحفوظة هتتمسح من الفون ده. تقدر تسجل دخول تاني أي وقت.', 'set_loop': 'تكرار الفيديو', 'set_made_by': 'صنع بواسطة %s', 'set_menu_all': 'زر في قائمة كل رسالة', 'set_menu_all_sub': 'خط رفيع جنب الكروت وردودها. انت بس اللي بتشوفه.', 'set_nav_prewarm': 'تجهيز الريلز في الخلفية', 'set_nav_prewarm_sub': 'بيخلي كام ريل متنزلين عشان الخانة تفتح فورًا. مقفول: مفيش حاجة بتتجاب لحد ما تضغط.', 'set_nav_reels': 'زر الريلز في الشريط اللي تحت', 'set_nav_reels_sub': 'بيضيف خانة ريلز جنب جهات الاتصال.', 'set_network': 'الشبكة', 'set_network_sub': 'طلبات من ساعة ما النسخة فتحت. من غير روابط ولا كوكيز.', 'set_prefetch': 'تحميل الريلز الجاية مسبقًا', 'set_prefetch_files': 'تحميل ملفات الفيديو مسبقًا', 'set_prefetch_files_sub': 'أول ريلين بيتنزلوا كاملين واللي بعدهم أول جزء بس. بيستهلك نت أكتر.', 'set_prefetch_sub': 'بيحل روابط الست ريلز الجايين في الخلفية عشان التقليب ميستناش.', 'set_preload_amount': 'كمية التحميل المسبق', 'set_q_auto': 'تلقائي (حسب سرعة النت)', 'set_q_best': 'أفضل متاح', 'set_q_high': 'عالية (حوالي 720p)', 'set_q_low': 'منخفضة (أصغر متاح)', 'set_q_medium': 'متوسطة (حوالي 480p)', 'set_q_mid': '720p من', 'set_q_slow': 'بطيء تحت', 'set_q_top': 'الأفضل من', 'set_queue_limit': 'حد قائمة الشات', 'set_report_seen': 'إبلاغ إنك شفت الريل', 'set_report_seen_sub': 'زي التطبيق: اللي شفته بيتبعت عشان الفيد يتعلم ذوقك. مقفول: الفيد مش هيتأقلم.', 'set_repost_path': 'مسار إعادة النشر (متقدم)', 'set_repost_path_sub': 'سيبه فاضي إلا لو الرد كان 404.', 'set_reset': 'إعادة الإعدادات', 'set_reset_confirm': 'تعيد الإعدادات؟', 'set_reset_done': 'الإعدادات رجعت للافتراضي', 'set_reset_sub': 'كل حاجة ترجع للافتراضي. تسجيل دخولك يفضل.', 'set_self_test': 'تشغيل اختبار ذاتي', 'set_self_test_sub': 'بيفحص السيرفر المحلي والمصادر وسرعة التنزيل.', 'set_session': 'الجلسة', 'set_session_storage': 'تخزين الجلسة', 'set_session_storage_sub': 'إزاي الجلسة المحفوظة بتفضل على الفون ده.', 'set_session_sub': 'محفوظة مخفية والحقل بيتمسح لوحده.', 'set_sessionid': 'لصق معرّف جلسة (يدوي)', 'set_sessionid_sub': 'سيبه فاضي إلا لو اتطلب تحقق من الجلسة.', 'set_show_caption': 'إظهار الوصف', 'set_show_poster': 'إظهار الغلاف أثناء التحميل', 'set_show_poster_sub': 'مقفول: أسود لحد أول كادر.', 'set_start_sound': 'البدء بالصوت', 'set_start_sound_sub': 'مقفول بيبدأ كل ريل صامت.', 'set_user_agent': 'وكيل المتصفح', 'set_user_agent_sub': 'استخدمه لو اتطلب تحقق.', 'set_version': 'الإصدار %s', 'set_version_sub': 'اضغط سبع مرات لخيارات المطور', 'set_video_quality': 'جودة الفيديو'}
+_AR = {'acct_not_signed': 'مش مسجل دخول', 'acct_signed_in': 'مسجل دخول', 'auto_scroll': 'تمرير تلقائي', 'btn_cancel': 'إلغاء', 'btn_clear': 'مسح', 'btn_reset': 'إعادة تعيين', 'hdr_about': 'حول', 'hdr_account': 'الحساب', 'hdr_data': 'البيانات والتخزين', 'hdr_developer': 'خيارات المطور', 'hdr_feed': 'الفيد', 'hdr_playback': 'التشغيل', 'hdr_telegram': 'المحادثات', 'need_chat': 'افتح شات الأول', 'set_build_queue': 'تجميع ريلز الشات في قائمة', 'set_build_queue_sub': 'فتح ريل من رسالة بيجمع باقي روابط الريلز المحملة في الشات ده.', 'set_cache_size': 'حجم كاش الفيديو', 'set_card_caption': 'إظهار صاحب الريل تحت الكروت', 'set_card_caption_sub': 'مقفول: من غير وصف.', 'set_card_options': 'خيارات الكروت', 'set_card_options_sub': 'خط الرد وزر القائمة وفتح الروابط', 'set_card_tap': 'فتح كروت الريلز هنا', 'set_card_tap_sub': 'اضغط ريل متشارك في شات عشان يشتغل هنا.', 'set_chat_bar': 'زر الريلز في الشاتات', 'set_chat_bar_sub': 'زر عائم في الشاتات.', 'set_clear_cache': 'مسح الكاش', 'set_clear_confirm': 'تمسح الكاش؟', 'set_clear_confirm_sub': 'هيحرر %s. أي حاجة تتمسح هتتنزل تاني لما تتفرج.', 'set_clear_free': 'هيحرر %s دلوقتي', 'set_clear_none': 'مفيش حاجة دلوقتي', 'set_clear_sub': 'بيمسح الفيديوهات المحملة والروابط المحلولة.', 'set_copy_log': 'نسخ السجل', 'set_copy_log_sub': 'بينسخ آخر خطوات. الصقه في شات الدعم.', 'set_dev_hint': 'اضغط سبع مرات لخيارات المطور', 'set_dev_unlocked': 'خيارات المطور مفتوحة', 'set_direct': 'بث مباشر', 'set_direct_sub': 'بيشتغل من السيرفر مباشرة. مقفول بيعدي على الكاش المحلي الأول.', 'set_feed_explore': 'استكشاف (نفسه للكل)', 'set_feed_mine': 'ريلز حسابي (مخصص ليك)', 'set_feed_source': 'مصدر الفيد', 'set_fill_screen': 'ملء الشاشة', 'set_fill_screen_sub': 'بيقص الحواف عشان يملأ الشاشة. مقفول بيظهر الكادر كله.', 'set_graphql': 'معرّف GraphQL', 'set_graphql_sub': 'غيّره بس لو الريلز وقفت وعندك واحد أحدث.', 'set_intercept': 'فتح روابط الريلز هنا', 'set_intercept_sub': 'الرابط في الشات بيفتح المشغل مش المتصفح. أعد تشغيل النسخة بعدها.', 'set_login': 'تسجيل الدخول', 'set_logout': 'تسجيل الخروج', 'set_logout_confirm': 'تسجل خروج؟', 'set_logout_confirm_sub': 'الجلسة المحفوظة هتتمسح من الفون ده. تقدر تسجل دخول تاني أي وقت.', 'set_loop': 'تكرار الفيديو', 'set_made_by': 'صنع بواسطة %s', 'set_menu_all': 'زر في قائمة كل رسالة', 'set_menu_all_sub': 'خط رفيع جنب الكروت وردودها. انت بس اللي بتشوفه.', 'set_nav_prewarm': 'تجهيز الريلز في الخلفية', 'set_nav_prewarm_sub': 'بيخلي كام ريل متنزلين عشان الخانة تفتح فورًا. مقفول: مفيش حاجة بتتجاب لحد ما تضغط.', 'set_nav_reels': 'زر الريلز في الشريط اللي تحت', 'set_nav_reels_sub': 'بيضيف خانة ريلز جنب جهات الاتصال.', 'set_network': 'الشبكة', 'set_network_sub': 'طلبات من ساعة ما النسخة فتحت. من غير روابط ولا كوكيز.', 'set_prefetch': 'تحميل الريلز الجاية مسبقًا', 'set_prefetch_files': 'تحميل ملفات الفيديو مسبقًا', 'set_prefetch_files_sub': 'أول ريلين بيتنزلوا كاملين واللي بعدهم أول جزء بس. بيستهلك نت أكتر.', 'set_prefetch_sub': 'بيحل روابط الست ريلز الجايين في الخلفية عشان التقليب ميستناش.', 'set_preload_amount': 'كمية التحميل المسبق', 'set_q_auto': 'تلقائي (حسب سرعة النت)', 'set_q_best': 'أفضل متاح', 'set_q_high': 'عالية (حوالي 720p)', 'set_q_low': 'منخفضة (أصغر متاح)', 'set_q_medium': 'متوسطة (حوالي 480p)', 'set_q_mid': '720p من', 'set_q_slow': 'بطيء تحت', 'set_q_top': 'الأفضل من', 'set_queue_limit': 'حد قائمة الشات', 'set_report_seen': 'إبلاغ إنك شفت الريل', 'set_report_seen_sub': 'زي التطبيق: اللي شفته بيتبعت عشان الفيد يتعلم ذوقك. مقفول: الفيد مش هيتأقلم.', 'set_repost_path': 'مسار إعادة النشر (متقدم)', 'set_repost_path_sub': 'سيبه فاضي إلا لو الرد كان 404.', 'set_reset': 'إعادة الإعدادات', 'set_reset_confirm': 'تعيد الإعدادات؟', 'set_reset_done': 'الإعدادات رجعت للافتراضي', 'set_reset_sub': 'كل حاجة ترجع للافتراضي. تسجيل دخولك يفضل.', 'set_self_test': 'تشغيل اختبار ذاتي', 'set_self_test_sub': 'بيفحص السيرفر المحلي والمصادر وسرعة التنزيل.', 'set_session': 'الجلسة', 'set_session_storage': 'تخزين الجلسة', 'set_session_storage_sub': 'إزاي الجلسة المحفوظة بتفضل على الفون ده.', 'set_session_sub': 'محفوظة مخفية والحقل بيتمسح لوحده.', 'set_sessionid': 'لصق معرّف جلسة (يدوي)', 'set_sessionid_sub': 'سيبه فاضي إلا لو اتطلب تحقق من الجلسة.', 'set_show_caption': 'إظهار الوصف', 'set_show_poster': 'إظهار الغلاف أثناء التحميل', 'set_show_poster_sub': 'مقفول: أسود لحد أول كادر.', 'set_start_sound': 'البدء بالصوت', 'set_start_sound_sub': 'مقفول بيبدأ كل ريل صامت.', 'set_user_agent': 'وكيل المتصفح', 'set_user_agent_sub': 'استخدمه لو اتطلب تحقق.', 'set_version': 'الإصدار %s', 'set_version_sub': 'اضغط سبع مرات لخيارات المطور', 'set_video_quality': 'جودة الفيديو', 'set_loop_sub': 'مقفول: الريل اللي بعده يشتغل لوحده لما الفيديو يخلص.'}
 
 def _L(key, default=None):
     if key in _AR:
@@ -87,8 +87,87 @@ __name__ = "ريلز ZGRAM"
 __description__ = "ريلز انستجرام جوه ZGRAM: اتفرج وقلّب وعلّق بحسابك وشارك الريلز في الشاتات."
 AUTHOR = "@V_IZO"
 __author__ = "@V_IZO"
-__version__ = "1.6"
+__version__ = "1.7"
 __icon__ = ""
+
+# --- ZGRAM native long-press menu contract (v1.7) ---------------------------------
+# Plugin id: "zgram_reels". Native side (Java/Kotlin) uses PluginsController:
+#   getPluginSettingInt("zgram_reels", "video_quality", 0)      -> 0..4, see labels
+#   setPluginSetting("zgram_reels", "video_quality", <0..4>)    -> applied live (watcher)
+#   getPluginSettingBoolean("zgram_reels", "loop", true)        -> repeat current reel
+#   setPluginSetting("zgram_reels", "loop", <bool>)             -> repeat on/off, applied live
+#   getPluginSettingBoolean("zgram_reels", "auto_scroll", false)-> always == !loop (derived)
+#   getPluginSettingString("zgram_reels", "ig_me_username", "") -> Instagram username, "" if none
+#   getPluginSettingString("zgram_reels", "zgram_menu_state", "")-> JSON published by plugin:
+#        {"signed_in": bool, "username": str, "video_quality": int,
+#         "video_quality_label": str, "loop": bool, "repeat": bool, "auto_scroll": bool}
+#   setPluginSetting("zgram_reels", "zgram_menu_action", <cmd>) -> one-shot action, plugin
+#        polls (~0.7s), clears the key, then runs it. Commands: "login", "logout",
+#        "account" (login if signed out, logout-confirm if signed in), "open_settings",
+#        "repeat:on" | "repeat:off" | "repeat:toggle", "quality:0".."quality:4".
+#        Append "|<nonce>" if desired; clearing already allows repeating the same command.
+#   PluginsController.openPluginSettings("zgram_reels")         -> opens these settings
+#        directly from native code (same screen zgram_open_settings() opens).
+# If native code can reach this Python module (Chaquopy), the zgram_* functions below
+# delegate to the live plugin instance; the settings keys above need no Python access.
+ZGRAM_SETTING_VIDEO_QUALITY = "video_quality"
+ZGRAM_SETTING_LOOP = "loop"
+ZGRAM_SETTING_AUTO_SCROLL = "auto_scroll"
+ZGRAM_SETTING_IG_USERNAME = "ig_me_username"
+ZGRAM_MENU_ACTION_KEY = "zgram_menu_action"
+ZGRAM_MENU_STATE_KEY = "zgram_menu_state"
+ZGRAM_VIDEO_QUALITY_LABELS = ["تلقائي (حسب سرعة النت)", "منخفضة (أصغر متاح)",
+                              "متوسطة (حوالي 480p)", "عالية (حوالي 720p)", "أفضل متاح"]
+_ZGRAM_INSTANCE = [None]
+
+
+def _zgram_plugin():
+    return _ZGRAM_INSTANCE[0]
+
+
+def zgram_get_instagram_username():
+    pl = _zgram_plugin()
+    return pl.zgram_instagram_username() if pl is not None else ""
+
+
+def zgram_is_signed_in():
+    pl = _zgram_plugin()
+    return bool(pl.zgram_is_signed_in()) if pl is not None else False
+
+
+def zgram_get_video_quality():
+    pl = _zgram_plugin()
+    return pl.zgram_get_video_quality() if pl is not None else 0
+
+
+def zgram_set_video_quality(value):
+    pl = _zgram_plugin()
+    return pl.zgram_set_video_quality(value) if pl is not None else 0
+
+
+def zgram_set_repeat(enabled):
+    pl = _zgram_plugin()
+    return pl.zgram_set_repeat(enabled) if pl is not None else False
+
+
+def zgram_open_login(view=None):
+    pl = _zgram_plugin()
+    return pl.zgram_open_login(view) if pl is not None else False
+
+
+def zgram_open_account(view=None):
+    pl = _zgram_plugin()
+    return pl.zgram_open_account(view) if pl is not None else False
+
+
+def zgram_open_settings(view=None):
+    pl = _zgram_plugin()
+    return pl.zgram_open_settings(view) if pl is not None else False
+
+
+def zgram_menu_state():
+    pl = _zgram_plugin()
+    return pl.zgram_menu_state() if pl is not None else {}
 
 
 def _tz_offset_seconds() -> str:
@@ -9740,12 +9819,19 @@ class InstagramReelsPlugin(BasePlugin):
         self._chat_float_refs = []
         self._register_chat_float_hook()
         self._nav_cls = None
+        _ZGRAM_INSTANCE[0] = self
+        self._zgram_clear_stale_action()
+        self._zgram_normalize_repeat()
         self._nav_load()
         self._reels_init()
+        self._zgram_publish_menu_state()
+        self.run_bg(self._zgram_menu_watch, "zgram-menu", key="zgram-menu")
         run_on_ui_thread(lambda: self._warm_explore(True), delay=6000)
         run_on_ui_thread(lambda: self._scrub_webview_cookies(), delay=9000)
 
     def on_plugin_unload(self):
+        if _ZGRAM_INSTANCE[0] is self:
+            _ZGRAM_INSTANCE[0] = None
         lc = self.__dict__.get("lc")
         if lc is not None:
             lc.begin()
@@ -10103,9 +10189,16 @@ class InstagramReelsPlugin(BasePlugin):
 
     def _settings_json(self) -> str:
         g = self.get_setting
+        # Repeat is the single source of truth: repeat ON loops the current
+        # reel, repeat OFF must auto-advance to the next reel at the end.
+        # The player (DEX) owns end-of-video handling and exposes no ended
+        # event / next command to Python, so auto_scroll is derived here as
+        # exactly "not loop" on every init/open instead of trusting a stored
+        # pair that could be both-off (stalls at the end) or both-on.
+        loop = bool(g("loop", True))
         return json.dumps({
-            "loop": bool(g("loop", True)),
-            "auto_scroll": bool(g("auto_scroll", False)),
+            "loop": loop,
+            "auto_scroll": not loop,
             "direct": bool(g("direct", True)),
             "start_sound": bool(g("start_sound", True)),
             "fill_screen": bool(g("fill_screen", True)),
@@ -10284,11 +10377,15 @@ class InstagramReelsPlugin(BasePlugin):
                 self._warm_explore(True)
 
     def _loop_auto_exclude(self, key, value):
-        if value:
-            other = "auto_scroll" if key == "loop" else "loop"
-            if self.get_setting(other, other == "loop"):
-                self.set_setting(other, False)
-                self._reload_settings()
+        # loop and auto_scroll are exact complements, in both directions:
+        # turning repeat OFF turns auto-advance ON (and vice versa).
+        loop = bool(value) if key == "loop" else not bool(value)
+        changed = bool(self.get_setting("auto_scroll", False)) != (not loop)
+        self.set_setting("loop", loop)
+        self.set_setting("auto_scroll", not loop)
+        self._zgram_after_setting_change(push=True)
+        if changed:
+            self._reload_settings()
 
     def _host_setting(self, data):
         key = data.get("key")
@@ -10297,12 +10394,185 @@ class InstagramReelsPlugin(BasePlugin):
         val = data.get("value")
         try:
             if key == "video_quality":
-                val = max(0, min(4, int(val)))
+                self.set_setting(key, max(0, min(4, int(val))))
+                self._zgram_after_setting_change(push=False)
+            elif key in ("loop", "auto_scroll"):
+                # Player-menu toggle: store the complementary pair and push
+                # it straight back so the open player applies repeat /
+                # auto-advance immediately, without reopening.
+                loop = bool(val) if key == "loop" else not bool(val)
+                self.set_setting("loop", loop)
+                self.set_setting("auto_scroll", not loop)
+                self._zgram_after_setting_change(push=True)
             else:
-                val = bool(val)
-            self.set_setting(key, val)
+                self.set_setting(key, bool(val))
         except Exception:
             self.log("setting change failed: %s" % key)
+
+    # --- ZGRAM native long-press menu API (v1.7) ------------------------------
+    # Public names are the contract documented at ZGRAM_MENU_ACTION_KEY.
+    def zgram_repeat_enabled(self) -> bool:
+        return bool(self.get_setting("loop", True))
+
+    def zgram_set_repeat(self, enabled) -> bool:
+        loop = bool(enabled)
+        self.set_setting("loop", loop)
+        self.set_setting("auto_scroll", not loop)
+        self._zgram_after_setting_change(push=True)
+        return loop
+
+    zgram_set_loop = zgram_set_repeat
+
+    def zgram_get_video_quality(self) -> int:
+        return max(0, min(4, _as_int(self.get_setting("video_quality", 0), 0)))
+
+    def zgram_set_video_quality(self, value) -> int:
+        quality = max(0, min(4, _as_int(value, 0)))
+        self.set_setting("video_quality", quality)
+        self._zgram_after_setting_change(push=True)
+        return quality
+
+    def zgram_instagram_username(self) -> str:
+        uname = str(self.get_setting("ig_me_username", "") or "")
+        if not uname and self.sessionid():
+            try:
+                self.resolver._me_pic_once()  # async fetch fills ig_me_username
+            except Exception:
+                pass
+        return uname
+
+    zgram_get_instagram_username = zgram_instagram_username
+
+    def zgram_is_signed_in(self) -> bool:
+        return bool(self.sessionid())
+
+    def zgram_open_login(self, view=None) -> bool:
+        if self.sessionid():
+            self._account_click(view)  # already in: logout confirm, not re-login
+        else:
+            self._login_instagram(view)
+        return True
+
+    def zgram_open_account(self, view=None) -> bool:
+        self._account_click(view)
+        return True
+
+    def zgram_open_settings(self, view=None) -> bool:
+        def show():
+            try:
+                from com.exteragram.messenger.plugins import PluginsController
+                PluginsController.openPluginSettings(__id__)
+                return
+            except Exception:
+                pass
+            try:
+                jclass("com.exteragram.messenger.plugins.PluginsController").openPluginSettings(__id__)
+            except Exception:
+                self.logger.exception("open plugin settings failed")
+                _show_error("معرفناش نفتح إعدادات الريلز")
+        run_on_ui_thread(show)
+        return True
+
+    def zgram_menu_state(self) -> dict:
+        loop = self.zgram_repeat_enabled()
+        quality = self.zgram_get_video_quality()
+        return {"signed_in": self.zgram_is_signed_in(),
+                "username": str(self.get_setting("ig_me_username", "") or ""),
+                "video_quality": quality,
+                "video_quality_label": ZGRAM_VIDEO_QUALITY_LABELS[quality],
+                "loop": loop, "repeat": loop, "auto_scroll": not loop}
+
+    def _zgram_publish_menu_state(self):
+        try:
+            raw = json.dumps(self.zgram_menu_state(), ensure_ascii=False, sort_keys=True)
+            if str(self.get_setting(ZGRAM_MENU_STATE_KEY, "") or "") != raw:
+                self.set_setting(ZGRAM_MENU_STATE_KEY, raw)
+        except Exception:
+            pass
+
+    def _zgram_snapshot(self):
+        return (bool(self.get_setting("loop", True)),
+                bool(self.get_setting("auto_scroll", False)),
+                _as_int(self.get_setting("video_quality", 0), 0),
+                str(self.get_setting("ig_me_username", "") or ""))
+
+    def _zgram_after_setting_change(self, push=False):
+        self.__dict__["_zgram_seen"] = self._zgram_snapshot()
+        if push:
+            try:
+                if getattr(self, "_reels_cls", None) is not None:
+                    self._reels_call("settings", self._settings_json())
+            except Exception:
+                pass
+        self._zgram_publish_menu_state()
+
+    def _zgram_normalize_repeat(self):
+        loop = bool(self.get_setting("loop", True))
+        if bool(self.get_setting("auto_scroll", False)) != (not loop):
+            self.set_setting("auto_scroll", not loop)
+        self.__dict__["_zgram_seen"] = self._zgram_snapshot()
+
+    def _zgram_clear_stale_action(self):
+        # An action left over from a previous run must not fire at startup.
+        try:
+            if str(self.get_setting(ZGRAM_MENU_ACTION_KEY, "") or ""):
+                self.set_setting(ZGRAM_MENU_ACTION_KEY, "")
+        except Exception:
+            pass
+
+    def _zgram_menu_action(self, raw):
+        cmd = str(raw or "").split("|", 1)[0].strip().lower()
+        if not cmd:
+            return
+        if cmd == "login":
+            self.zgram_open_login()
+        elif cmd == "logout":
+            if self.sessionid():
+                self._account_click()
+        elif cmd == "account":
+            self.zgram_open_account()
+        elif cmd in ("open_settings", "settings"):
+            self.zgram_open_settings()
+        elif cmd.startswith("repeat:"):
+            arg = cmd.split(":", 1)[1]
+            self.zgram_set_repeat(not self.zgram_repeat_enabled() if arg == "toggle"
+                                  else arg in ("on", "1", "true", "yes"))
+        elif cmd.startswith("quality:"):
+            self.zgram_set_video_quality(cmd.split(":", 1)[1])
+        else:
+            self.log("unknown zgram menu action: %s" % cmd[:40])
+
+    def _zgram_menu_watch(self):
+        # Native writes plugin settings directly; there is no setting-changed
+        # callback in the SDK, so poll the few menu keys and apply changes
+        # live (complement pair, clamped quality, push to the open player).
+        lc = self.__dict__.get("lc")
+        while lc is not None and lc.is_current():
+            try:
+                action = str(self.get_setting(ZGRAM_MENU_ACTION_KEY, "") or "")
+                if action:
+                    self.set_setting(ZGRAM_MENU_ACTION_KEY, "")
+                    self._zgram_menu_action(action)
+                snap = self._zgram_snapshot()
+                seen = self.__dict__.get("_zgram_seen")
+                if seen is not None and snap != seen:
+                    loop, auto, quality, _uname = snap
+                    if loop != seen[0]:
+                        auto = not loop  # native toggled repeat: it wins
+                    elif auto != seen[1]:
+                        loop = not auto  # native toggled auto-scroll only
+                    else:
+                        auto = not loop
+                    if (loop, auto) != (snap[0], snap[1]):
+                        self.set_setting("loop", loop)
+                        self.set_setting("auto_scroll", auto)
+                    clamped = max(0, min(4, quality))
+                    if clamped != quality:
+                        self.set_setting("video_quality", clamped)
+                    self._zgram_after_setting_change(push=True)
+            except Exception:
+                pass
+            lc.stop.wait(0.7)
 
     def _host_seen(self, data):
         code = data.get("code")
@@ -11869,6 +12139,7 @@ class InstagramReelsPlugin(BasePlugin):
         except Exception:
             pass
         _show_success("اتسجل الدخول (الحساب %s)" % uid)
+        self._zgram_publish_menu_state()
         self._reload_settings()
         run_on_ui_thread(lambda: self._open_explore(), delay=600)
         self._ig_block_until = 0.0
@@ -11894,6 +12165,7 @@ class InstagramReelsPlugin(BasePlugin):
         except Exception:
             pass
         _show_success("Session removed from the plugin")
+        self._zgram_publish_menu_state()
         self._reload_settings()
 
     def _show_text(self, title: str, text: str):
@@ -12212,7 +12484,7 @@ class InstagramReelsPlugin(BasePlugin):
 
     _DEFAULT_SETTINGS = {
         "feed_source": 0, "report_seen": True, "build_queue": True, "queue_limit": "30",
-        "start_sound": True, "loop": True, "fill_screen": True, "show_caption": True,
+        "start_sound": True, "loop": True, "auto_scroll": False, "fill_screen": True, "show_caption": True,
         "video_quality": 0,
         "nav_prewarm": True, "prefetch": True, "prefetch_files": True,
         "preload_kb": "768", "cache_mb": "200",
@@ -12363,6 +12635,7 @@ class InstagramReelsPlugin(BasePlugin):
             Switch(key="start_sound", text=_L("set_start_sound", "Start with sound"), default=True,
                    subtext=_L("set_start_sound_sub", "Off starts every reel muted."), icon="settings_sounds"),
             Switch(key="loop", text=_L("set_loop", "Loop videos"), default=True, icon="player_new_repeatall",
+                   subtext=_L("set_loop_sub", "Off: the next reel starts by itself when the video ends."),
                    on_change=lambda v: self._loop_auto_exclude("loop", v)),
             Switch(key="auto_scroll", text=_L("auto_scroll", "Auto-scroll"), default=False, icon="player_new_queue",
                    on_change=lambda v: self._loop_auto_exclude("auto_scroll", v)),

@@ -38,7 +38,7 @@ __id__ = "zgram_sounds"
 __name__ = "أصوات ZGRAM"
 __description__ = "ضيف أصواتك وشغّلها في المكالمات الخاصة والجماعية، والطرف التاني هيسمعها من الميكروفون. فيه مكتبة ومتجر أصوات ومجلدات."
 __author__ = "@V_IZO"
-__version__ = "1.3"
+__version__ = "1.4"
 __min_version__ = "13.1.1"
 __icon__ = ""
 __app_version__ = ">=13.1.1"
@@ -2939,6 +2939,7 @@ class CallSoundboard(BasePlugin):
                 return None
         fragment = _ctx("fragment")
         # ZGRAM: opened inside a chat -> every sound row gets «إرسال».
+        self._chat_fragment = fragment
         self._chat_dialog_id = 0
         for key in ("dialog_id", "dialogId", "chat_id", "chatId", "userId"):
             try:
@@ -2971,6 +2972,68 @@ class CallSoundboard(BasePlugin):
         self._in_chat = bool(self._chat_dialog_id)
         self._show_board(fragment)
 
+    def _reply_state(self, dialog_id):
+        # ZGRAM: if the user is replying in this chat, the sound must go
+        # out as a reply to that message (same fields ChatActivity passes
+        # to SendMessagesHelper: replyingMessageObject / thread / quote).
+        fragment = getattr(self, "_chat_fragment", None)
+        candidates = [fragment] if fragment is not None else []
+        try:
+            last = get_last_fragment()
+            if last is not None and last is not fragment:
+                candidates.append(last)
+        except Exception:
+            pass
+        for candidate in candidates:
+            try:
+                try:
+                    if int(candidate.getDialogId()) != int(dialog_id):
+                        continue
+                except Exception:
+                    pass
+                reply = None
+                quote = None
+                top = None
+                getter = getattr(candidate, "getReplyMessage", None)
+                if getter is not None:
+                    reply = getter()
+                getter = getattr(candidate, "getReplyingQuote", None)
+                if getter is not None:
+                    quote = getter()
+                getter = getattr(candidate, "getThreadMessage", None)
+                if getter is not None:
+                    top = getter()
+                if reply is None and top is None:
+                    from hook_utils import get_private_field
+                    reply = get_private_field(candidate, "replyingMessageObject")
+                    quote = get_private_field(candidate, "replyingQuote")
+                    top = get_private_field(candidate, "threadMessageObject")
+                if reply is not None or top is not None:
+                    return candidate, reply, quote, top
+            except Exception as error:
+                self._log_error("Could not read reply state", error)
+        return None, None, None, None
+
+    def _clear_reply_state(self, fragment, reply, top):
+        # Mirror ChatActivity.afterMessageSend(): drop the reply bar once
+        # the sound is sent, except inside a comments thread where the
+        # native flow keeps it. In a topic the reply resets to the topic.
+        if fragment is None or reply is None:
+            return
+        try:
+            is_topic = bool(getattr(fragment, "isTopic", False))
+            if top is not None and not is_topic:
+                return
+            from hook_utils import get_private_field, set_private_field
+            set_private_field(fragment, "replyingMessageObject", top if is_topic else None)
+            set_private_field(fragment, "replyingQuote", None)
+            enter_view = get_private_field(fragment, "chatActivityEnterView")
+            if enter_view is not None:
+                enter_view.setReplyingMessageObject(None, None)
+            fragment.hideFieldPanel(False)
+        except Exception as error:
+            self._log_error("Could not clear reply state", error)
+
     def _send_sound(self, sound):
         dialog_id = getattr(self, "_chat_dialog_id", 0)
         if not dialog_id:
@@ -2978,8 +3041,17 @@ class CallSoundboard(BasePlugin):
             return
         try:
             from client_utils import send_audio
-            send_audio(int(dialog_id), str(sound.get("path")))
-            self._toast("اتبعت في الشات")
+            fragment, reply, quote, top = self._reply_state(dialog_id)
+            kwargs = {}
+            if reply is not None:
+                kwargs["replyToMsg"] = reply
+            if top is not None:
+                kwargs["replyToTopMsg"] = top
+            if quote is not None:
+                kwargs["replyQuote"] = quote
+            send_audio(int(dialog_id), str(sound.get("path")), **kwargs)
+            self._clear_reply_state(fragment, reply, top)
+            self._toast("اتبعت كردّ في الشات" if reply is not None else "اتبعت في الشات")
             self._close_board()
         except Exception as error:
             self._log_error("Could not send sound to chat", error)
@@ -2989,6 +3061,7 @@ class CallSoundboard(BasePlugin):
         if group_root is not None or preview is not None:
             self._in_chat = False
             self._chat_dialog_id = 0
+            self._chat_fragment = None
         try:
             self._close_board()
             self._preview = preview is not None
