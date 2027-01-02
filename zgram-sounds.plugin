@@ -38,7 +38,7 @@ __id__ = "zgram_sounds"
 __name__ = "أصوات ZGRAM"
 __description__ = "ضيف أصواتك وشغّلها في المكالمات الخاصة والجماعية، والطرف التاني هيسمعها من الميكروفون. فيه مكتبة ومتجر أصوات ومجلدات."
 __author__ = "@V_IZO"
-__version__ = "1.5"
+__version__ = "1.6"
 __min_version__ = "13.1.1"
 __icon__ = ""
 __app_version__ = ">=13.1.1"
@@ -2940,6 +2940,7 @@ class CallSoundboard(BasePlugin):
         fragment = _ctx("fragment")
         # ZGRAM: opened inside a chat -> every sound row gets «إرسال».
         self._chat_fragment = fragment
+        self._chat_menu_item = _ctx("menu_item")
         self._chat_dialog_id = 0
         for key in ("dialog_id", "dialogId", "chat_id", "chatId", "userId"):
             try:
@@ -3085,8 +3086,13 @@ class CallSoundboard(BasePlugin):
                 kwargs["replyQuote"] = quote
             send_audio(int(dialog_id), self._named_send_path(sound), **kwargs)
             self._clear_reply_state(fragment, reply, top)
-            self._toast("اتبعت كردّ في الشات" if reply is not None else "اتبعت في الشات")
             self._close_board()
+            menu_item = getattr(self, "_chat_menu_item", None)
+            if menu_item is not None:
+                try:
+                    menu_item.closeSubMenu()
+                except Exception:
+                    pass
         except Exception as error:
             self._log_error("Could not send sound to chat", error)
             self._toast("معرفناش نبعت الصوت في الشات ده")
