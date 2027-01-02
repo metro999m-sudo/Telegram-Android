@@ -38,9 +38,9 @@ __id__ = "zgram_sounds"
 __name__ = "أصوات ZGRAM"
 __description__ = "ضيف أصواتك وشغّلها في المكالمات الخاصة والجماعية، والطرف التاني هيسمعها من الميكروفون. فيه مكتبة ومتجر أصوات ومجلدات."
 __author__ = "@V_IZO"
-__version__ = "1.0"
+__version__ = "1.2"
 __min_version__ = "13.1.1"
-__icon__ = "randomshareui/0"
+__icon__ = ""
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.4.3"
 __category__ = ["media", "tools", "fun"]
@@ -825,7 +825,7 @@ _EN = {
 }
 
 _AR = {'settings': 'أصوات ZGRAM', 'repeat': 'تكرار الصوت', 'pause': 'إيقاف مؤقت', 'resume': 'استئناف', 'stop': 'إيقاف', 'replay': 'من الأول', 'volume': 'مستوى الصوت', 'playing': 'بيشتغل', 'copy_log': 'نسخ سجل الإضافة', 'copy_log_empty': 'لسه مفيش سجل', 'copy_log_error': 'معرفناش ننسخ السجل', 'sound_count': 'الأصوات في المكتبة: %d', 'play_hint': 'اضغط للتشغيل', 'remove_hint': 'حذف الصوت', 'no_sounds_title': 'لسه هادي هنا', 'no_sounds_hint': 'ضيف صوت من إعدادات أصوات ZGRAM ← المكتبة', 'done': 'تم', 'menu': 'أصوات ZGRAM', 'title': 'أصوات ZGRAM', 'add': '＋ إضافة صوت', 'picker_error': 'معرفناش نفتح اختيار الصوت', 'open_error': 'معرفناش نفتح أصوات ZGRAM. بص على سجل الإضافة.', 'added': 'الصوت اتضاف', 'already_added': 'الصوت ده موجود أصلًا في المكتبة', 'copy_error': 'معرفناش نحفظ ملف الصوت', 'play_error': 'معرفناش نشغّل الصوت'}
-_AR_LABELS = {'API sources': 'مصادر API', 'Add to library': 'إضافة للمكتبة', 'Alphabetical': 'أبجدي', 'Bearer token (optional)': 'توكن Bearer (اختياري)', 'Cancel': 'إلغاء', 'Choose a sound': 'اختار صوت', 'Choose a sound for local preview.': 'اختار صوت للمعاينة عندك.', 'Choose a sound. The waveform button enables local monitoring.': 'اختار صوت. زر الموجة بيشغّل السماع عندك.', 'Choose an audio file in ': 'اختار ملف صوت بصيغة ', 'Choose another tab': 'اختار تبويب تاني', 'Continue': 'متابعة', 'Custom API source': 'مصدر API مخصص', 'Delete': 'حذف', 'Delete folder? Sounds will stay in the library.': 'تحذف المجلد؟ الأصوات هتفضل في المكتبة.', 'Delete from library?': 'تحذفه من المكتبة؟', 'Drag to reorder': 'اسحب للترتيب', 'Drag ≡ · pinned stay first': 'اسحب ≡ · المثبتة فوق دايمًا', 'Enter a name': 'اكتب الاسم', 'Folder already exists': 'المجلد موجود أصلًا', 'Folder icon': 'أيقونة المجلد', 'Folder name': 'اسم المجلد', 'Group chat · local preview': 'مكالمة جماعية · معاينة عندك', 'Group chat · sound goes to microphone': 'مكالمة جماعية · الصوت هيروح للميكروفون', 'HTTPS API endpoint': 'رابط API (HTTPS)', 'Hear sound locally': 'أسمع الصوت عندي', 'Increase if playback stutters': 'زوّده لو الصوت بيقطع', 'Loading sound…': 'بيجهز الصوت…', 'Local monitoring during private calls': 'السماع عندك في المكالمات الخاصة', 'Local preview': 'معاينة عندك', 'Loop until Stop is pressed': 'يتكرر لحد ما تضغط إيقاف', 'Manage': 'إدارة', 'Manage API sources': 'إدارة مصادر API', 'Manage folders': 'إدارة المجلدات', 'Manual': 'يدوي', 'Microphone level in private calls': 'مستوى الميكروفون في المكالمات الخاصة', 'Move': 'نقل', 'Move to': 'انقل إلى', 'New folder': 'مجلد جديد', 'Nothing here yet': 'لسه مفيش حاجة هنا', 'Off': 'مقفول', 'On': 'شغال', 'Pinned': 'المثبتة', 'Private call · sound goes to microphone': 'مكالمة خاصة · الصوت هيروح للميكروفون', 'Recently updated': 'الأحدث', 'Remove': 'إزالة', 'Remove this API source?': 'تشيل مصدر API ده؟', 'Save': 'حفظ', 'Search': 'بحث', 'Seek': 'تقديم/تأخير', 'Select sounds': 'اختار أصوات', 'Sound actions': 'إجراءات الصوت', 'Sound order': 'ترتيب الأصوات', 'Sound source': 'مصدر الأصوات', 'Sounds for your calls': 'أصوات لمكالماتك', 'Source name': 'اسم المصدر', 'Start buffer': 'بداية التشغيل', 'Stop sound': 'إيقاف الصوت', 'Tap to preview': 'اضغط للمعاينة', 'Unmute your microphone. The waveform button toggles local monitoring.': 'افتح الميكروفون. زر الموجة بيشغّل/يقفل السماع عندك.', 'Use an HTTPS URL; {query} and {page} are supported': 'استخدم رابط HTTPS؛ {query} و {page} مدعومين', 'Use an HTTPS endpoint with optional {query} and {page}. Return JSON with a results/items array; each record needs name and url. A Bearer token is optional.': 'استخدم رابط HTTPS مع {query} و {page} اختياري. يرجع JSON فيه results/items وكل عنصر فيه name و url. توكن Bearer اختياري.', 'Voice while playing': 'صوتك أثناء التشغيل', 'off': 'مقفول', 'on': 'شغال', '＋ Custom API': '＋ مصدر API مخصص', 'Connected': 'متصل', 'Unavailable': 'مش متاح', 'Not observed yet': 'لسه متفحصش', 'Could not attach button': 'الزر متضافش', 'Button attached to window': 'الزر اتضاف في النافذة', 'Plugin enabled': 'الإضافة شغالة', 'Private call': 'مكالمة خاصة', 'Voice chat': 'مكالمة جماعية', 'Call microphone': 'ميكروفون المكالمة', 'Last mix': 'آخر خلط', 'Error': 'خطأ', 'Audio mixed into buffer': 'الصوت اتخلط في الميكروفون', 'Files on device': 'الملفات على الجهاز', 'Audio memory': 'ذاكرة الصوت', 'Prepared on playback': 'بيتجهز عند التشغيل', 'Status': 'الحالة', 'Remote playback cannot be checked. These states describe this session.': 'مش نقدر نتأكد الطرف التاني سمع ولا لأ. الحالات دي للجلسة دي.', 'Refresh': 'تحديث', 'Library': 'المكتبة', 'Store': 'المتجر', 'Settings': 'الإعدادات', 'All': 'الكل', 'Recent': 'الأخيرة', 'Favorites': 'المفضلة', 'Add sound': 'إضافة صوت'}
+_AR_LABELS = {'API sources': 'مصادر API', 'Add to library': 'إضافة للمكتبة', 'Alphabetical': 'أبجدي', 'Bearer token (optional)': 'توكن Bearer (اختياري)', 'Cancel': 'إلغاء', 'Choose a sound': 'اختار صوت', 'Choose a sound for local preview.': 'اختار صوت للمعاينة عندك.', 'Choose a sound. The waveform button enables local monitoring.': 'اختار صوت. زر الموجة بيشغّل السماع عندك.', 'Choose an audio file in ': 'اختار ملف صوت بصيغة ', 'Choose another tab': 'اختار تبويب تاني', 'Continue': 'متابعة', 'Custom API source': 'مصدر API مخصص', 'Delete': 'حذف', 'Delete folder? Sounds will stay in the library.': 'تحذف المجلد؟ الأصوات هتفضل في المكتبة.', 'Delete from library?': 'تحذفه من المكتبة؟', 'Drag to reorder': 'اسحب للترتيب', 'Drag ≡ · pinned stay first': 'اسحب ≡ · المثبتة فوق دايمًا', 'Enter a name': 'اكتب الاسم', 'Folder already exists': 'المجلد موجود أصلًا', 'Folder icon': 'أيقونة المجلد', 'Folder name': 'اسم المجلد', 'Group chat · local preview': 'مكالمة جماعية · معاينة عندك', 'Group chat · sound goes to microphone': 'مكالمة جماعية · الصوت هيروح للميكروفون', 'HTTPS API endpoint': 'رابط API (HTTPS)', 'Hear sound locally': 'أسمع الصوت عندي', 'Increase if playback stutters': 'زوّده لو الصوت بيقطع', 'Loading sound…': 'بيجهز الصوت…', 'Local monitoring during private calls': 'السماع عندك في المكالمات الخاصة', 'Local preview': 'معاينة عندك', 'Loop until Stop is pressed': 'يتكرر لحد ما تضغط إيقاف', 'Manage': 'إدارة', 'Manage API sources': 'إدارة مصادر API', 'Manage folders': 'إدارة المجلدات', 'Manual': 'يدوي', 'Microphone level in private calls': 'مستوى الميكروفون في المكالمات الخاصة', 'Move': 'نقل', 'Move to': 'انقل إلى', 'New folder': 'مجلد جديد', 'Nothing here yet': 'لسه مفيش حاجة هنا', 'Off': 'مقفول', 'On': 'شغال', 'Pinned': 'المثبتة', 'Private call · sound goes to microphone': 'مكالمة خاصة · الصوت هيروح للميكروفون', 'Recently updated': 'الأحدث', 'Remove': 'إزالة', 'Remove this API source?': 'تشيل مصدر API ده؟', 'Save': 'حفظ', 'Search': 'بحث', 'Seek': 'تقديم/تأخير', 'Select sounds': 'اختار أصوات', 'Sound actions': 'إجراءات الصوت', 'Sound order': 'ترتيب الأصوات', 'Sound source': 'مصدر الأصوات', 'Sounds for your calls': 'أصوات لمكالماتك', 'Source name': 'اسم المصدر', 'Start buffer': 'بداية التشغيل', 'Stop sound': 'إيقاف الصوت', 'Tap to preview': 'اضغط للمعاينة', 'Unmute your microphone. The waveform button toggles local monitoring.': 'افتح الميكروفون. زر الموجة بيشغّل/يقفل السماع عندك.', 'Use an HTTPS URL; {query} and {page} are supported': 'استخدم رابط HTTPS؛ {query} و {page} مدعومين', 'Use an HTTPS endpoint with optional {query} and {page}. Return JSON with a results/items array; each record needs name and url. A Bearer token is optional.': 'استخدم رابط HTTPS مع {query} و {page} اختياري. يرجع JSON فيه results/items وكل عنصر فيه name و url. توكن Bearer اختياري.', 'Voice while playing': 'صوتك أثناء التشغيل', 'off': 'مقفول', 'on': 'شغال', '＋ Custom API': '＋ مصدر API مخصص', 'Connected': 'متصل', 'Unavailable': 'مش متاح', 'Not observed yet': 'لسه متفحصش', 'Could not attach button': 'الزر متضافش', 'Button attached to window': 'الزر اتضاف في النافذة', 'Plugin enabled': 'الإضافة شغالة', 'Private call': 'مكالمة خاصة', 'Voice chat': 'مكالمة جماعية', 'Call microphone': 'ميكروفون المكالمة', 'Last mix': 'آخر خلط', 'Error': 'خطأ', 'Audio mixed into buffer': 'الصوت اتخلط في الميكروفون', 'Files on device': 'الملفات على الجهاز', 'Audio memory': 'ذاكرة الصوت', 'Prepared on playback': 'بيتجهز عند التشغيل', 'Status': 'الحالة', 'Remote playback cannot be checked. These states describe this session.': 'مش نقدر نتأكد الطرف التاني سمع ولا لأ. الحالات دي للجلسة دي.', 'Refresh': 'تحديث', 'Library': 'المكتبة', 'Store': 'المتجر', 'Settings': 'الإعدادات', 'All': 'الكل', 'Recent': 'الأخيرة', 'Favorites': 'المفضلة', 'Add sound': 'إضافة صوت', 'Add favorite': 'ضيف للمفضلة', 'Author': 'المؤلف', 'Call audio': 'صوت المكالمة', 'Change icon': 'غيّر الأيقونة', 'Checks and log': 'فحص وسجل', 'Clear search': 'امسح البحث', 'Custom sound source connected': 'مصدر أصوات مخصص متصل', 'Delete folder': 'احذف المجلد', 'Entire library': 'المكتبة كلها', 'Favorite and pin to top': 'مفضلة وتثبيت فوق', 'Find a sound': 'دوّر على صوت', 'Find sounds': 'دوّر على أصوات', 'Finding sounds…': 'بندوّر على أصوات…', 'Folders': 'المجلدات', 'Loading failed. Check your connection or the plugin log.': 'التحميل فشل. بص على النت أو سجل الإضافة.', 'Loading…': 'بيحمّل…', 'MB': 'ميجا', 'My sounds': 'أصواتي', 'No matches': 'مفيش نتائج مطابقة', 'No sounds match this search. Try another name.': 'مفيش صوت مطابق للبحث ده. جرّب اسم تاني.', 'Nothing found': 'مفيش حاجة', 'Open library': 'افتح المكتبة', 'Popular': 'الأشهر', 'Remove favorite': 'شيل من المفضلة', 'Rename': 'غيّر الاسم', 'Results': 'النتائج', 'Retry': 'حاول تاني', 'Search by name': 'ابحث بالاسم', 'Select multiple': 'اختار أكتر من واحد', 'Show more': 'عرض المزيد', 'Sound name': 'اسم الصوت', 'Source': 'المصدر', 'Source: ': 'المصدر: ', 'Tap: play · hold: add': 'اضغط: تشغيل · اضغط مطولًا: إضافة', 'Unfiled': 'من غير مجلد', 'Unpin': 'إلغاء التثبيت', 'Sound Hub': 'متجر الأصوات'}
 
 
 def _is_arabic():
@@ -1327,8 +1327,8 @@ class CallSoundboard(BasePlugin):
         entries = [
             (tr("Статус", "Status"), tr("Проверки и лог", "Checks and log"), "activity", self._status_page),
             (tr("Библиотека", "Library"), tr("Мои звуки", "My sounds"), "library", self._library_page),
-            ("WebRTC", tr("Звук звонка", "Call audio"), "sliders-horizontal", self._audio_page),
-            ("Sound Hub", tr("Найти звуки", "Find sounds"), "audio-lines", self._store_page),
+            (tr("Звонок", "Call audio"), tr("Звук звонка", "Call audio"), "sliders-horizontal", self._audio_page),
+            (tr("Магазин звуков", "Sound Hub"), tr("Найти звуки", "Find sounds"), "audio-lines", self._store_page),
             (tr("Автор", "Author"), __author__, "user-round", None),
         ]
         try:
@@ -1489,14 +1489,14 @@ class CallSoundboard(BasePlugin):
             (tr("Источник", "Source"), self._store_source_name(), "library", self._store_source_menu),
             (tr("Поиск по названию", "Search by name"), self._store_query or tr("Найти звук", "Find a sound"), "audio-lines",
              lambda: self._prompt(tr("Поиск", "Search"), self._store_query, self._store_search_for, True)),
-            (tr("Открыть библиотеку", "Open library"), tr("Сохранено: %d звуков" % len(self._sounds()), "%d sounds saved" % len(self._sounds())),
+            (tr("Открыть библиотеку", "Open library"), ("الأصوات المحفوظة: %d" % len(self._sounds())) if _is_arabic() else tr("Сохранено: %d звуков" % len(self._sounds()), "%d sounds saved" % len(self._sounds())),
              "folder", lambda: self._navigate(self._library_page)),
         ]
         try:
-            rows = [Custom(view=self._sound_hub_header())] if Custom else [Header(text="Sound Hub")]
+            rows = [Custom(view=self._sound_hub_header())] if Custom else [Header(text=_label("Магазин звуков", "Sound Hub"))]
         except Exception as error:
             self._log_error("Sound Hub header unavailable", error)
-            rows = [Header(text="Sound Hub")]
+            rows = [Header(text=_label("Магазин звуков", "Sound Hub"))]
         rows.extend(self._action_section(actions))
         selected_source = next((entry for entry in self._custom_store_sources()
                                 if self._store_source_id == "api:" + entry["id"]), None)
@@ -1555,7 +1555,7 @@ class CallSoundboard(BasePlugin):
         root.setOrientation(1)
         root.setPadding(dp(20), dp(14), dp(20), dp(12))
         title = TextView(activity)
-        title.setText("Sound Hub")
+        title.setText(_label("Магазин звуков", "Sound Hub"))
         title.setTextSize(30)
         title.setTypeface(None, 1)
         title.setTextColor(ink)
@@ -1754,7 +1754,8 @@ class CallSoundboard(BasePlugin):
             except Exception as error:
                 self._log_error("Could not restore store position", error)
 
-        run_on_ui_thread(restore, 120)
+        for delay in (120, 350, 700):
+            run_on_ui_thread(restore, delay)
 
     def _store_cards(self, items):
         from android.graphics import Color
@@ -1847,7 +1848,7 @@ class CallSoundboard(BasePlugin):
             add.setTextColor(ink)
             add.setGravity(Gravity.CENTER)
             round_button(add, _label("Добавить в библиотеку", "Add to library"),
-                         lambda v, n=name, u=url, m=metadata: self._store_add(n, u, m))
+                         lambda v, n=name, u=url, m=metadata: self._store_add(n, u, m, add_view=v))
         return root
 
     def _store_fetch(self, url):
@@ -1908,19 +1909,21 @@ class CallSoundboard(BasePlugin):
 
         threading.Thread(target=work, daemon=True).start()
 
-    def _store_add(self, name, url, metadata=None):
+    def _store_add(self, name, url, metadata=None, add_view=None):
         from android_utils import run_on_ui_thread
         source_key = _store_url_key(url)
         sounds = self._sounds()
         if source_key in self._store_import_keys():
             self._toast(_t("already_added"))
-            self._refresh_page()
+            self._mark_store_added(add_view)
             return
         if self._store_added.get(source_key) == "":
             return
         if self._store_added.get(source_key) in {sound["path"] for sound in sounds}:
             return
         self._store_added[source_key] = ""
+        if add_view is None:
+            self._remember_store_scroll()
 
         def done(target):
             self._store_added.pop(source_key, None)
@@ -1932,7 +1935,14 @@ class CallSoundboard(BasePlugin):
             store_metadata.setdefault("source_url", url)
             store_metadata.setdefault("source_audio_url", url)
             self._store_added[source_key] = target
-            self._finish_import(name, target, store_metadata)
+            if add_view is not None:
+                # Update the + button in place; rebuilding the page here
+                # reset the list scroll to the top.
+                self._finish_import(name, target, store_metadata, refresh=False)
+                self._mark_store_added(add_view)
+            else:
+                self._finish_import(name, target, store_metadata)
+                self._restore_store_scroll()
 
         def work():
             target = None
@@ -1951,6 +1961,15 @@ class CallSoundboard(BasePlugin):
             run_on_ui_thread(lambda: done(target))
 
         threading.Thread(target=work, daemon=True).start()
+
+    def _mark_store_added(self, view):
+        if view is None:
+            return
+        try:
+            view.setText("✓")
+            view.setEnabled(False)
+        except Exception:
+            pass
 
     def _store_import_keys(self):
         keys = set()
@@ -2077,7 +2096,7 @@ class CallSoundboard(BasePlugin):
             ("أصوات ZGRAM " + __version__, tr("Плагин включён", "Plugin enabled"), "activity", True),
             (tr("Личный звонок", "Private call"), launcher_status("private"), "user-round", self._launcher_state["private"] is True),
             (tr("Голосовой чат", "Voice chat"), launcher_status("group"), "user-round", self._launcher_state["group"] is True),
-            ("WebRTC", ok if self._audio_hook_installed else off, "audio-lines", self._audio_hook_installed),
+            (_label("Звонок", "Call audio"), ok if self._audio_hook_installed else off, "audio-lines", self._audio_hook_installed),
             (tr("Микрофон звонка", "Call microphone"), ok if self._read_match_logged or self._mix_started_logged else idle,
              "activity", self._read_match_logged or self._mix_started_logged),
             (tr("Последнее смешивание", "Last mix"), tr("Ошибка", "Error") if self._mix_error_logged else
@@ -2088,7 +2107,7 @@ class CallSoundboard(BasePlugin):
             (tr("Аудио в памяти", "Audio memory"), tr("Подготавливается при запуске", "Prepared on playback"),
              "sliders-horizontal", True),
         ]
-        content = Custom(view=self._status_card_view(cards)) if Custom else Divider(text="WebRTC")
+        content = Custom(view=self._status_card_view(cards)) if Custom else Divider(text=_label("Звонок", "Call audio"))
         rows = [Header(text=tr("Статус", "Status")), content,
                 Divider(text=tr("Проверка связи с собеседником недоступна. Состояния показывают этот сеанс.",
                                 "Remote playback cannot be checked. These states describe this session."))]
@@ -2620,8 +2639,8 @@ class CallSoundboard(BasePlugin):
 
     def _audio_page(self):
         if Custom:
-            return [Header(text="WebRTC"), Custom(view=self._audio_settings_cards())]
-        return [Header(text="WebRTC"),
+            return [Header(text=_label("Звонок", "Call audio")), Custom(view=self._audio_settings_cards())]
+        return [Header(text=_label("Звонок", "Call audio")),
                 Selector(key="buffer_index", text=_label("Стартовый буфер", "Start buffer"),
                          default=1, items=["64 ms", "128 ms", "256 ms", "512 ms"],
                          on_change=lambda i: self._set_audio_option("buffer_index", i)),
@@ -3585,7 +3604,7 @@ class CallSoundboard(BasePlugin):
             except OSError as error:
                 self._log_error("Could not remove incomplete import", error)
 
-    def _finish_import(self, name, target, metadata=None):
+    def _finish_import(self, name, target, metadata=None, refresh=True):
         if self._closed:
             self._discard_import(target)
             return
@@ -3608,7 +3627,8 @@ class CallSoundboard(BasePlugin):
             self._toast(_t("copy_error"))
             return
         self._toast(_t("added"))
-        self._refresh_page()
+        if refresh:
+            self._refresh_page()
 
     def _play(self, sound):
         try:

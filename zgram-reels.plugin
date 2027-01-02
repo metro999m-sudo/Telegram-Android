@@ -89,8 +89,8 @@ __name__ = "ريلز ZGRAM"
 __description__ = "ريلز انستجرام جوه ZGRAM: اتفرج وقلّب وعلّق بحسابك وشارك الريلز في الشاتات."
 AUTHOR = "@V_IZO"
 __author__ = "@V_IZO"
-__version__ = "1.0"
-__icon__ = "screenwriterr_by_fStikBot/42"
+__version__ = "1.2"
+__icon__ = ""
 
 
 def _tz_offset_seconds() -> str:
@@ -9559,7 +9559,41 @@ class InstagramReelsPlugin(BasePlugin):
                     self._ig_block_until = 0.0
             except Exception:
                 pass
-        return self._clean_sid(self._sid_store().read())
+        sid = self._clean_sid(self._sid_store().read())
+        if sid:
+            return sid
+        # ZGRAM: preserve an existing login across reinstall/update.
+        # The saved session may sit under another plugin id in the
+        # settings cache, or only in WebView cookies after login.
+        try:
+            import plugin_settings as _ps
+            for _pid, _vals in list(getattr(_ps, "_settings_cache", {}).items()):
+                if not isinstance(_vals, dict):
+                    continue
+                for _k in ("ig_sessionid_new", "ig_sessionid"):
+                    _v = self._clean_sid(_vals.get(_k, ""))
+                    if _v:
+                        self._sid_store().write(_v)
+                        return _v
+                _raw = str(_vals.get("ig_sid_store", "") or "")
+                if _raw:
+                    _st = _SidStore(lambda r=_raw: r, lambda v: None,
+                                    self._sid_store().enc, self._sid_store().dec,
+                                    lambda t: None)
+                    _v = self._clean_sid(_st.read())
+                    if _v:
+                        self._sid_store().write(_v)
+                        return _v
+        except Exception:
+            pass
+        try:
+            _v = self._clean_sid(_ig_cookies().get("sessionid") or "")
+            if _v:
+                self._sid_store().write(_v)
+                return _v
+        except Exception:
+            pass
+        return ""
 
     def _scrub_webview_cookies(self) -> bool:
         st = self._sid_store()
@@ -9714,8 +9748,19 @@ class InstagramReelsPlugin(BasePlugin):
             self._resume = None
 
     def _activity(self):
-        fragment = get_last_fragment()
-        return fragment.getParentActivity() if fragment else None
+        act = self.__dict__.get("_zgram_activity")
+        if act is not None:
+            return act
+        try:
+            fragment = get_last_fragment()
+            if fragment is not None and fragment.getParentActivity() is not None:
+                return fragment.getParentActivity()
+        except Exception:
+            pass
+        try:
+            return find_class("org.telegram.ui.LaunchActivity").instance
+        except Exception:
+            return None
 
 
     def _reels_init(self):
@@ -9865,8 +9910,14 @@ class InstagramReelsPlugin(BasePlugin):
             _show_error("مفيش حاجة تشتغل")
             return
         activity = self._activity()
+        if self._reels_cls is None:
+            try:
+                self._nav_load()
+                self._reels_init()
+            except Exception:
+                pass
         if activity is None or self._reels_cls is None:
-            _show_error("معرفناش نفتح المشغل")
+            self._open_web_reels(activity)
             return
         self._more_loader = loader
         self._first_fetch = fetch_first
@@ -9878,7 +9929,7 @@ class InstagramReelsPlugin(BasePlugin):
                 "open_audio": str(open_audio or ""), "resume": bool(resume), "resume_code": (resume or ("", 0))[0], "resume_ms": (resume or ("", 0))[1]}))
         except Exception:
             self.logger.exception("player failed")
-            _show_error("معرفناش نفتح المشغل")
+            self._open_web_reels(activity)
 
     def _on_host_event(self, what: int, payload: str):
         try:
@@ -10952,7 +11003,7 @@ class InstagramReelsPlugin(BasePlugin):
         def show():
             act = self._activity()
             if act is None:
-                _show_error("افتح شات الأول وجرّب تاني")
+                self._open_web_reels()
                 return
             try:
                 dens = float(act.getResources().getDisplayMetrics().density)
@@ -11451,7 +11502,15 @@ class InstagramReelsPlugin(BasePlugin):
         self._feed_fill_async()
         return out
 
-    def _open_explore(self, view=None):
+    def _open_explore(self, view=None, activity=None):
+        if activity is not None:
+            self.__dict__["_zgram_activity"] = activity
+        if self.__dict__.get("_reels_cls") is None:
+            try:
+                self._nav_load()
+                self._reels_init()
+            except Exception:
+                pass
         if not self.sessionid():
             # ZGRAM: straight to account login, never an error.
             self._login_instagram()
@@ -11505,6 +11564,39 @@ class InstagramReelsPlugin(BasePlugin):
 
         self.open_player([], 0, loader=self._explore_loader, fetch_first=first, keep_bar=True, use_queue=True)
 
+    def _open_web_reels(self, activity=None):
+        # Never an error: logged in -> Instagram reels web, else login.
+        def show():
+            act = activity or self._activity()
+            if act is None:
+                return
+            url = ("https://www.instagram.com/reels/" if self.sessionid()
+                   else "https://www.instagram.com/accounts/login/")
+            try:
+                dlg = Dialog(act, THEME_BLACK_NO_TITLE_FULLSCREEN)
+                wv = WebView(act)
+                st = wv.getSettings()
+                st.setJavaScriptEnabled(True)
+                st.setDomStorageEnabled(True)
+                try:
+                    st.setMediaPlaybackRequiresUserGesture(False)
+                except Exception:
+                    pass
+                wv.setWebViewClient(WebViewClient())
+                try:
+                    cm = CookieManager.getInstance()
+                    cm.setAcceptCookie(True)
+                    cm.setAcceptThirdPartyCookies(wv, True)
+                except Exception:
+                    pass
+                dlg.setContentView(wv)
+                self.__dict__["_web_reels"] = (dlg, wv)
+                dlg.show()
+                wv.loadUrl(url)
+            except Exception:
+                self.logger.exception("web reels fallback failed")
+        run_on_ui_thread(show)
+
     def _login_instagram(self, view=None):
         def show():
             act = self._activity()
@@ -11516,7 +11608,7 @@ class InstagramReelsPlugin(BasePlugin):
                 IGLoginDialog(self, act, self._on_login_done).show()
             except Exception:
                 self.logger.exception("login dialog failed")
-                _show_error("معرفناش نفتح نافذة تسجيل الدخول")
+                self._open_web_reels(act)
 
         run_on_ui_thread(show)
 
