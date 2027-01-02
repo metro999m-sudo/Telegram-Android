@@ -33,9 +33,7 @@ from java.lang import Runnable, String as JavaString
 
 _AR = {'acct_not_signed': 'مش مسجل دخول', 'acct_signed_in': 'مسجل دخول', 'auto_scroll': 'تمرير تلقائي', 'btn_cancel': 'إلغاء', 'btn_clear': 'مسح', 'btn_reset': 'إعادة تعيين', 'hdr_about': 'حول', 'hdr_account': 'الحساب', 'hdr_data': 'البيانات والتخزين', 'hdr_developer': 'خيارات المطور', 'hdr_feed': 'الفيد', 'hdr_playback': 'التشغيل', 'hdr_telegram': 'المحادثات', 'need_chat': 'افتح شات الأول', 'set_build_queue': 'تجميع ريلز الشات في قائمة', 'set_build_queue_sub': 'فتح ريل من رسالة بيجمع باقي روابط الريلز المحملة في الشات ده.', 'set_cache_size': 'حجم كاش الفيديو', 'set_card_caption': 'إظهار صاحب الريل تحت الكروت', 'set_card_caption_sub': 'مقفول: من غير وصف.', 'set_card_options': 'خيارات الكروت', 'set_card_options_sub': 'خط الرد وزر القائمة وفتح الروابط', 'set_card_tap': 'فتح كروت الريلز هنا', 'set_card_tap_sub': 'اضغط ريل متشارك في شات عشان يشتغل هنا.', 'set_chat_bar': 'زر الريلز في الشاتات', 'set_chat_bar_sub': 'زر عائم في الشاتات.', 'set_clear_cache': 'مسح الكاش', 'set_clear_confirm': 'تمسح الكاش؟', 'set_clear_confirm_sub': 'هيحرر %s. أي حاجة تتمسح هتتنزل تاني لما تتفرج.', 'set_clear_free': 'هيحرر %s دلوقتي', 'set_clear_none': 'مفيش حاجة دلوقتي', 'set_clear_sub': 'بيمسح الفيديوهات المحملة والروابط المحلولة.', 'set_copy_log': 'نسخ السجل', 'set_copy_log_sub': 'بينسخ آخر خطوات. الصقه في شات الدعم.', 'set_dev_hint': 'اضغط سبع مرات لخيارات المطور', 'set_dev_unlocked': 'خيارات المطور مفتوحة', 'set_direct': 'بث مباشر', 'set_direct_sub': 'بيشتغل من السيرفر مباشرة. مقفول بيعدي على الكاش المحلي الأول.', 'set_feed_explore': 'استكشاف (نفسه للكل)', 'set_feed_mine': 'ريلز حسابي (مخصص ليك)', 'set_feed_source': 'مصدر الفيد', 'set_fill_screen': 'ملء الشاشة', 'set_fill_screen_sub': 'بيقص الحواف عشان يملأ الشاشة. مقفول بيظهر الكادر كله.', 'set_graphql': 'معرّف GraphQL', 'set_graphql_sub': 'غيّره بس لو الريلز وقفت وعندك واحد أحدث.', 'set_intercept': 'فتح روابط الريلز هنا', 'set_intercept_sub': 'الرابط في الشات بيفتح المشغل مش المتصفح. أعد تشغيل النسخة بعدها.', 'set_login': 'تسجيل الدخول', 'set_logout': 'تسجيل الخروج', 'set_logout_confirm': 'تسجل خروج؟', 'set_logout_confirm_sub': 'الجلسة المحفوظة هتتمسح من الفون ده. تقدر تسجل دخول تاني أي وقت.', 'set_loop': 'تكرار الفيديو', 'set_made_by': 'صنع بواسطة %s', 'set_menu_all': 'زر في قائمة كل رسالة', 'set_menu_all_sub': 'خط رفيع جنب الكروت وردودها. انت بس اللي بتشوفه.', 'set_nav_prewarm': 'تجهيز الريلز في الخلفية', 'set_nav_prewarm_sub': 'بيخلي كام ريل متنزلين عشان الخانة تفتح فورًا. مقفول: مفيش حاجة بتتجاب لحد ما تضغط.', 'set_nav_reels': 'زر الريلز في الشريط اللي تحت', 'set_nav_reels_sub': 'بيضيف خانة ريلز جنب جهات الاتصال.', 'set_network': 'الشبكة', 'set_network_sub': 'طلبات من ساعة ما النسخة فتحت. من غير روابط ولا كوكيز.', 'set_prefetch': 'تحميل الريلز الجاية مسبقًا', 'set_prefetch_files': 'تحميل ملفات الفيديو مسبقًا', 'set_prefetch_files_sub': 'أول ريلين بيتنزلوا كاملين واللي بعدهم أول جزء بس. بيستهلك نت أكتر.', 'set_prefetch_sub': 'بيحل روابط الست ريلز الجايين في الخلفية عشان التقليب ميستناش.', 'set_preload_amount': 'كمية التحميل المسبق', 'set_q_auto': 'تلقائي (حسب سرعة النت)', 'set_q_best': 'أفضل متاح', 'set_q_high': 'عالية (حوالي 720p)', 'set_q_low': 'منخفضة (أصغر متاح)', 'set_q_medium': 'متوسطة (حوالي 480p)', 'set_q_mid': '720p من', 'set_q_slow': 'بطيء تحت', 'set_q_top': 'الأفضل من', 'set_queue_limit': 'حد قائمة الشات', 'set_report_seen': 'إبلاغ إنك شفت الريل', 'set_report_seen_sub': 'زي التطبيق: اللي شفته بيتبعت عشان الفيد يتعلم ذوقك. مقفول: الفيد مش هيتأقلم.', 'set_repost_path': 'مسار إعادة النشر (متقدم)', 'set_repost_path_sub': 'سيبه فاضي إلا لو الرد كان 404.', 'set_reset': 'إعادة الإعدادات', 'set_reset_confirm': 'تعيد الإعدادات؟', 'set_reset_done': 'الإعدادات رجعت للافتراضي', 'set_reset_sub': 'كل حاجة ترجع للافتراضي. تسجيل دخولك يفضل.', 'set_self_test': 'تشغيل اختبار ذاتي', 'set_self_test_sub': 'بيفحص السيرفر المحلي والمصادر وسرعة التنزيل.', 'set_session': 'الجلسة', 'set_session_storage': 'تخزين الجلسة', 'set_session_storage_sub': 'إزاي الجلسة المحفوظة بتفضل على الفون ده.', 'set_session_sub': 'محفوظة مخفية والحقل بيتمسح لوحده.', 'set_sessionid': 'لصق معرّف جلسة (يدوي)', 'set_sessionid_sub': 'سيبه فاضي إلا لو اتطلب تحقق من الجلسة.', 'set_show_caption': 'إظهار الوصف', 'set_show_poster': 'إظهار الغلاف أثناء التحميل', 'set_show_poster_sub': 'مقفول: أسود لحد أول كادر.', 'set_start_sound': 'البدء بالصوت', 'set_start_sound_sub': 'مقفول بيبدأ كل ريل صامت.', 'set_user_agent': 'وكيل المتصفح', 'set_user_agent_sub': 'استخدمه لو اتطلب تحقق.', 'set_version': 'الإصدار %s', 'set_version_sub': 'اضغط سبع مرات لخيارات المطور', 'set_video_quality': 'جودة الفيديو'}
 
-
 def _L(key, default=None):
-    # ZGRAM: our additions are Arabic.
     if key in _AR:
         return _AR[key]
     return default if default is not None else key
@@ -89,7 +87,7 @@ __name__ = "ريلز ZGRAM"
 __description__ = "ريلز انستجرام جوه ZGRAM: اتفرج وقلّب وعلّق بحسابك وشارك الريلز في الشاتات."
 AUTHOR = "@V_IZO"
 __author__ = "@V_IZO"
-__version__ = "1.3"
+__version__ = "1.5"
 __icon__ = ""
 
 
@@ -394,19 +392,19 @@ class LifecycleManager:
 
 
 def _show_error(msg):
-    run_on_ui_thread(lambda: BulletinHelper.show_error("ريلز ZGRAM: " + str(msg)))
+    run_on_ui_thread(lambda: BulletinHelper.show_error("ReelsGram: " + str(msg)))
 
 
 def _show_info(msg):
-    run_on_ui_thread(lambda: BulletinHelper.show_info("ريلز ZGRAM: " + str(msg)))
+    run_on_ui_thread(lambda: BulletinHelper.show_info("ReelsGram: " + str(msg)))
 
 
 def _show_success(msg):
-    run_on_ui_thread(lambda: BulletinHelper.show_success("ريلز ZGRAM: " + str(msg)))
+    run_on_ui_thread(lambda: BulletinHelper.show_success("ReelsGram: " + str(msg)))
 
 
 NAV_DEX_B64 = """
-ZGV4CjAzOAA1xHtTKiFXtDDOlOHXmq89JPoGPiYkYO7gNwUAcAAAAHhWNBIAAAAAAAAAABw3BQD3
+ZGV4CjAzOADSyS+ueTU6+sP4QaWPXym+Elt6+CNK1MLgNwUAcAAAAHhWNBIAAAAAAAAAABw3BQD3
 DgAAcAAAACECAABMPAAA3gIAANBEAACVBAAAOGcAAAYJAADgiwAAHwEAABDUAADwPwQA8PcAAOh8
 AwDqfAMA7nwDAPJ8AwD1fAMAAn0DAA19AwAxfQMARH0DAF59AwB2fQMAg30DAIx9AwCVfQMAuX0D
 AMh9AwDNfQMA1H0DANt9AwDjfQMA6X0DAPJ9AwD9fQMABn4DAA9+AwAcfgMAKX4DADp+AwBAfgMA
@@ -4851,7 +4849,7 @@ dGFncmFtLgAgT2ZmOiBubyBjYXB0aW9uLCBsaWtlIEluc3RhZ3JhbS4AKU9sZGVzdCB2aWRlb3Mg
 YXJlIGRlbGV0ZWQgcGFzdCB0aGlzIHNpemUuAAhPbkNoYW5nZQBHT25lIHJlcXVlc3QgcGVyIHRh
 cCwgbm8gcmV0cmllcy4gT2ZmOiB0aGUgYnV0dG9uIG9ubHkgc2hvd3MgdGhlIG51bWJlci4APk9u
 bHkgY2hhbmdlIGl0IGlmIHJlZWxzIHN0b3AgbG9hZGluZyBhbmQgeW91IGhhdmUgYSBuZXdlciBv
-bmUuABlPcGVuIEluc3RhZ3JhbSBsaW5rcyBoZXJlAA5PcGVuIFpHUkFNICAgIAART3BlbiBhIGNo
+bmUuABlPcGVuIEluc3RhZ3JhbSBsaW5rcyBoZXJlAA5PcGVuIFJlZWxzR3JhbQART3BlbiBhIGNo
 YXQgZmlyc3QAEU9wZW4gaW4gSW5zdGFncmFtABRPcGVuIHJlZWwgY2FyZHMgaGVyZQBbT3Blbmlu
 ZyBhIHJlZWwgZnJvbSBhIG1lc3NhZ2UgYWxzbyBxdWV1ZXMgdGhlIG90aGVyIHJlZWwgbGlua3Mg
 YWxyZWFkeSBsb2FkZWQgaW4gdGhhdCBjaGF0LgCFAVAgMCBNIDEyIDExLjYgQyAxNC4zMiAxMS42
@@ -5821,7 +5819,7 @@ gtGMAB7QntGC0LrRgNGL0LLQsNGC0Ywg0LrQsNGA0YLQvtGH0LrQuCBSZWVscyDQt9C00LXRgdGM
 ACDQntGC0LrRgNGL0LLQsNGC0Ywg0YHRgdGL0LvQutC4IEluc3RhZ3JhbSDQt9C00LXRgdGMAEbQ
 ntGC0LrRgNGL0YLQuNC1INGA0LjQu9GB0LAg0LjQtyDRgdC+0L7QsdGJ0LXQvdC40Y8g0YHRgtCw
 0LLQuNGCINCyINC+0YfQtdGA0LXQtNGMINC+0YHRgtCw0LvRjNC90YvQtSDRgdGB0YvQu9C60Lgg
-0LjQtyDRh9Cw0YLQsC4AB9Ce0YLQutGA0YvRgtGMABHQntGC0LrRgNGL0YLRjCBaR1JBTSAgICAA
+0LjQtyDRh9Cw0YLQsC4AB9Ce0YLQutGA0YvRgtGMABHQntGC0LrRgNGL0YLRjCBSZWVsc0dyYW0A
 E9Ce0YLQutGA0YvRgtGMINCyIEluc3RhZ3JhbQAG0J7RgtC80LXQvdCwAAjQntGC0LzQtdC90LjR
 gtGMABHQntGC0LzQtdGC0LjRgtGMINC00YDRg9Cz0LAuLi4ACNCe0YfQuNGB0YLQuNGC0YwAE9Ce
 0YfQuNGB0YLQuNGC0Ywg0LrRjdGIINGB0YHRi9C70L7QugAN0J7Rh9C40YHRgtC40YLRjCDQutGN
@@ -5896,7 +5894,7 @@ qCDYudi02KfZhiDYqtiq2K7Yt9mJACDYp9i22LrYtyDZhdi32YjZhNin2Ysg2LnZhNmJINin2YTZ
 gdmK2K/ZitmIINmE2YTYrtmK2KfYsdin2KoAHNin2LbYuti3INmnINmF2LHYp9iqINmE2KXYudiv
 2KfYr9in2Kog2KfZhNmF2LfZiNmR2LEAHNin2LnYsdi2IEDYtdin2K3YqCDYp9mE2K3Ys9in2Kgg
 2KrYrdiqINin2YTZg9in2LHYrwAZ2KfYudix2LYg2KfZhNi62YTYp9mBINij2KvZhtin2KEg2KfZ
-hNiq2K3ZhdmK2YQADtin2YHYqtitIFpHUkFNICAgIAAM2KfZgdiq2K0g2LTYp9iqINij2YjZhAAV
+hNiq2K3ZhdmK2YQADtin2YHYqtitIFJlZWxzR3JhbQAM2KfZgdiq2K0g2LTYp9iqINij2YjZhAAV
 2KfZgdiq2K0g2YPYp9ix2K/Yp9iqINin2YTYsdmK2YQg2YfZhtinABfYp9mB2KrYrSDZhNmG2YPY
 p9iqINil2YbYs9iq2YLYsdin2YUg2YfZhtinAA3Yp9mD2KrYqCDYqti52YTZitmCINmE2YAAB9in
 2YTYo9iy2LHYp9ixAAjYp9mE2KPYtdiv2YLYp9ihAAbYp9mE2KPZgdi22YQADdin2YTYo9mB2LbZ
@@ -8177,7 +8175,7 @@ class ReelResolver:
     def friends(self, more: bool = False, kind: str = "friends", peek: bool = False):
         sid = self.plugin.sessionid()
         if not sid:
-            raise ReelError("سجل دخول الأول من قسم الحساب في الإعدادات")
+            raise ReelError("Log in first (Account section in settings)")
         cur = (self.cursors.get(kind) or "") if more else ""
         headers, uid, dev_uuid = self._mobile_auth(sid)
         url = "https://i.instagram.com/api/v1/clips/discover/social/"
@@ -8414,7 +8412,7 @@ class ReelResolver:
             raise ReelError("Comment is too long (2200 characters at most)")
         sid = self.plugin.sessionid()
         if not sid:
-            raise ReelError("سجل دخول الأول من قسم الحساب في الإعدادات")
+            raise ReelError("Log in first (Account section in settings)")
         mid = code_to_media_id(code)
         headers, uid, dev_uuid = self._mobile_auth(sid)
         data = {
@@ -8459,7 +8457,7 @@ class ReelResolver:
             raise ReelError("no comment")
         sid = self.plugin.sessionid()
         if not sid:
-            raise ReelError("سجل دخول الأول من قسم الحساب في الإعدادات")
+            raise ReelError("Log in first (Account section in settings)")
         headers, uid, dev_uuid = self._mobile_auth(sid)
         data = {"_uid": uid, "_uuid": dev_uuid, "is_carousel_bumped_post": "false", "feed_position": "0",
                 "container_module": "clips_viewer_clips_tab", "radio_type": "wifi-none"}
@@ -8481,7 +8479,7 @@ class ReelResolver:
             raise ReelError("no comment")
         sid = self.plugin.sessionid()
         if not sid:
-            raise ReelError("سجل دخول الأول من قسم الحساب في الإعدادات")
+            raise ReelError("Log in first (Account section in settings)")
         mid = code_to_media_id(code)
         headers, uid, dev_uuid = self._mobile_auth(sid)
         data = {"comment_ids_to_delete": comment_id, "_uid": uid, "_uuid": dev_uuid,
@@ -8501,7 +8499,7 @@ class ReelResolver:
     def like(self, code: str, on: bool) -> None:
         sid = self.plugin.sessionid()
         if not sid:
-            raise ReelError("سجل دخول الأول من قسم الحساب في الإعدادات")
+            raise ReelError("Log in first (Account section in settings)")
         if not code:
             raise ReelError("no reel")
         mid = code_to_media_id(code)
@@ -8542,7 +8540,7 @@ class ReelResolver:
     def repost(self, code: str, on: bool = True, note_id: str = "", owner_pk: str = "") -> str:
         sid = self.plugin.sessionid()
         if not sid:
-            raise ReelError("سجل دخول الأول من قسم الحساب في الإعدادات")
+            raise ReelError("Log in first (Account section in settings)")
         if not code:
             raise ReelError("no reel")
         mid = code_to_media_id(code)
@@ -8598,7 +8596,7 @@ class ReelResolver:
     def comments(self, code: str, cursor: str = "", parent: str = "") -> dict:
         sid = self.plugin.sessionid()
         if not sid:
-            raise ReelError("سجل دخول الأول من قسم الحساب في الإعدادات")
+            raise ReelError("Log in first (Account section in settings)")
         mid = code_to_media_id(code)
         if parent:
             path = "/api/v1/media/%d/comments/%s/child_comments/" % (mid, parent)
@@ -8722,7 +8720,7 @@ class ReelResolver:
     def audio_page(self, audio_id: str, kind: str = "", cursor: str = "", code: str = "") -> dict:
         sid = self.plugin.sessionid()
         if not sid:
-            raise ReelError("سجل دخول الأول من قسم الحساب في الإعدادات")
+            raise ReelError("Log in first (Account section in settings)")
         audio_id = str(audio_id or "").strip()
         if not audio_id:
             raise ReelError("this reel carries no audio id")
@@ -9402,7 +9400,6 @@ class IGLoginDialog:
             pass
 
 
-
 class _ChatFloatHook(MethodHook):
     """ZGRAM: floating reels button inside chats (chat_bar setting)."""
 
@@ -9819,19 +9816,8 @@ class InstagramReelsPlugin(BasePlugin):
             self._resume = None
 
     def _activity(self):
-        act = self.__dict__.get("_zgram_activity")
-        if act is not None:
-            return act
-        try:
-            fragment = get_last_fragment()
-            if fragment is not None and fragment.getParentActivity() is not None:
-                return fragment.getParentActivity()
-        except Exception:
-            pass
-        try:
-            return find_class("org.telegram.ui.LaunchActivity").instance
-        except Exception:
-            return None
+        fragment = get_last_fragment()
+        return fragment.getParentActivity() if fragment else None
 
 
     def _reels_init(self):
@@ -9934,7 +9920,7 @@ class InstagramReelsPlugin(BasePlugin):
                     return
                 its = [i for i in (res.get("items") or []) if i.get("code")]
                 if not its:
-                    run_on_ui_thread(lambda: _show_error("الصوت ده مفيهوش ريلز تتفتح"))
+                    run_on_ui_thread(lambda: _show_error("This sound has no reels to open"))
                     return
                 its = [{"code": i["code"], "url": "https://www.instagram.com/reel/%s/" % i["code"],
                         "reel": i.get("reel")} for i in its]
@@ -9942,7 +9928,7 @@ class InstagramReelsPlugin(BasePlugin):
             except Exception as e:
                 self.log("audio card open failed: %s" % str(e)[:80])
                 msg = str(e)[:60]
-                run_on_ui_thread(lambda: _show_error("معرفناش نفتح الصوت ده: %s" % msg))
+                run_on_ui_thread(lambda: _show_error("Couldn't open this sound: %s" % msg))
 
         self.run_bg(work)
 
@@ -9978,17 +9964,11 @@ class InstagramReelsPlugin(BasePlugin):
 
     def open_player(self, items: List[dict], start: int = 0, loader=None, fetch_first=None, keep_bar=False, use_queue=False, resume=None, open_audio=""):
         if not items and fetch_first is None and not use_queue:
-            _show_error("مفيش حاجة تشتغل")
+            _show_error("Nothing to play")
             return
         activity = self._activity()
-        if self._reels_cls is None:
-            try:
-                self._nav_load()
-                self._reels_init()
-            except Exception:
-                pass
         if activity is None or self._reels_cls is None:
-            self._open_web_reels(activity)
+            _show_error("Couldn't open the player")
             return
         self._more_loader = loader
         self._first_fetch = fetch_first
@@ -10000,7 +9980,7 @@ class InstagramReelsPlugin(BasePlugin):
                 "open_audio": str(open_audio or ""), "resume": bool(resume), "resume_code": (resume or ("", 0))[0], "resume_ms": (resume or ("", 0))[1]}))
         except Exception:
             self.logger.exception("player failed")
-            self._open_web_reels(activity)
+            _show_error("Couldn't open the player")
 
     def _on_host_event(self, what: int, payload: str):
         try:
@@ -10054,7 +10034,6 @@ class InstagramReelsPlugin(BasePlugin):
                 self._warm_explore(True)
 
     def _loop_auto_exclude(self, key, value):
-        # تكرار and تمرير تلقائي exclude each other, in settings too.
         if value:
             other = "auto_scroll" if key == "loop" else "loop"
             if self.get_setting(other, other == "loop"):
@@ -10148,9 +10127,9 @@ class InstagramReelsPlugin(BasePlugin):
                 if ok:
                     ids.pop(code, None)
                     self._reels_cmd("reel_saved", {"code": code, "on": False})
-                    run_on_ui_thread(lambda: _show_success("اتشال من المحفوظة"))
+                    run_on_ui_thread(lambda: _show_success("Removed from Saved Messages"))
                 else:
-                    run_on_ui_thread(lambda: _show_error("معرفناش نمسحه من المحفوظة"))
+                    run_on_ui_thread(lambda: _show_error("Couldn't delete it from Saved Messages"))
                 return
             self.share_note("save reel %s to Saved Messages" % code)
             mc, before = None, 0
@@ -10170,7 +10149,7 @@ class InstagramReelsPlugin(BasePlugin):
             self._reels_cmd("reel_saved", {"code": code, "on": True})
         except Exception as e:
             self.share_note("save reel failed: %s" % str(e)[:100])
-            run_on_ui_thread(lambda: _show_error("معرفناش نحفظ في المحفوظة"))
+            run_on_ui_thread(lambda: _show_error("Couldn't save to Saved Messages"))
 
     def _host_comment_post(self, data):
         out = {"id": data.get("id")}
@@ -10353,7 +10332,7 @@ class InstagramReelsPlugin(BasePlugin):
         """Telegram's own share sheet with the sound's link (no reel card: share_ctx carries the link)."""
         activity = self._activity()
         if activity is None:
-            _show_info("معرفناش نفتح المشاركة")
+            _show_info("Couldn't open the share sheet")
             return
         try:
             ShareAlert = find_class("org.telegram.ui.Components.ShareAlert")
@@ -10371,7 +10350,7 @@ class InstagramReelsPlugin(BasePlugin):
             alert.show()
         except Exception:
             self.log("audio share sheet failed")
-            _show_error("معرفناش نفتح المشاركة")
+            _show_error("Couldn't open the share sheet")
 
     def _saved_dialog_id(self):
         acc = self._fwd_account_id()
@@ -10457,11 +10436,11 @@ class InstagramReelsPlugin(BasePlugin):
             else:
                 self.share_note("audio saved, but its message was not found (it can't be deleted from here)")
             self._reels_cmd("audio_saved", {"audio_id": aid, "on": True})
-            _show_success("اتحفظ في المحفوظة")
+            _show_success("Saved to Saved Messages")
         except Exception as e:
             self.share_note("audio save failed: %s" % str(e)[:120])
             self.log("audio save failed")
-            _show_error("معرفناش نحفظ في المحفوظة")
+            _show_error("Couldn't save to Saved Messages")
 
     def _audio_unsave(self, data):
         aid = str(data.get("audio_id") or "")
@@ -10476,9 +10455,9 @@ class InstagramReelsPlugin(BasePlugin):
         if ok:
             self.__dict__["_saved_audio"].pop(aid, None)
             self._reels_cmd("audio_saved", {"audio_id": aid, "on": False})
-            _show_success("اتشال من المحفوظة")
+            _show_success("Removed from Saved Messages")
         else:
-            _show_error("معرفناش نمسحه من المحفوظة")
+            _show_error("Couldn't delete it from Saved Messages")
 
     def _delete_message(self, did, mid):
         errs = []
@@ -10575,7 +10554,7 @@ class InstagramReelsPlugin(BasePlugin):
         reel = self._reel_store.get(code)
         activity = self._activity()
         if activity is None:
-            _show_info("معرفناش نفتح المشاركة")
+            _show_info("Couldn't open the share sheet")
             self._reels_cmd("resume", {})
             return
         link = data.get("url") or "https://www.instagram.com/reel/%s/" % code
@@ -10615,7 +10594,7 @@ class InstagramReelsPlugin(BasePlugin):
                 i.putExtra(Intent.EXTRA_TEXT, JavaString(link))
                 activity.startActivity(Intent.createChooser(i, JavaString("Share reel link")))
             except Exception:
-                _show_error("معرفناش نشارك الرابط")
+                _show_error("Couldn't share the link")
             self._reels_cmd("resume", {})
 
 
@@ -10629,7 +10608,7 @@ class InstagramReelsPlugin(BasePlugin):
         try:
             self._menu_items.append(self.add_menu_item(MenuItemData(
                 menu_type=MenuItemType.MESSAGE_CONTEXT_MENU,
-                text="افتح كريلز",
+                text="Open as Reels",
                 icon="msg_openin",
                 priority=11,
                 condition=cond,
@@ -10774,13 +10753,13 @@ class InstagramReelsPlugin(BasePlugin):
                 AUDIO_PAGE_STATS["shape"] or "-")
             audio += "\nAudio routes: %s" % (AUDIO_PAGE_STATS["last_error"] or "none yet")
             audio += "\nAudio id from: %s" % (AUDIO_STATS["idkey"] or "-")
-            text = "ريلز ZGRAM v%s\n%s\n%s\nComments: pages %d, rows %d, last error %s" % (__version__, log or "no share yet", audio, COMMENT_STATS["pages"], COMMENT_STATS["rows"], COMMENT_STATS["last_error"] or "none")
+            text = "ReelsGram v%s\n%s\n%s\nComments: pages %d, rows %d, last error %s" % (__version__, log or "no share yet", audio, COMMENT_STATS["pages"], COMMENT_STATS["rows"], COMMENT_STATS["last_error"] or "none")
             act = self._activity()
             cm = act.getSystemService(Context.CLIPBOARD_SERVICE)
-            cm.setPrimaryClip(ClipData.newPlainText("ZGRAM reels log", JavaString(text)))
-            _show_success("السجل اتنسخ. الصقه في شات.")
+            cm.setPrimaryClip(ClipData.newPlainText("ReelsGram log", JavaString(text)))
+            _show_success("Log copied. Paste it in a chat.")
         except Exception as e:
-            _show_error("معرفناش ننسخ: %s" % str(e)[:60])
+            _show_error("Couldn't copy: %s" % str(e)[:60])
 
     def send_card_by_code(self, ids, code, comment=""):
         def work():
@@ -10954,7 +10933,7 @@ class InstagramReelsPlugin(BasePlugin):
                 path = thumb
             caption = card_caption(reel, bool(self.get_setting("card_visible_caption", False)))
             if send_photo is None or send_text is None:
-                run_on_ui_thread(lambda: _show_error("حدّث ZGRAM عشان تبعت كروت الريلز"))
+                run_on_ui_thread(lambda: _show_error("Update exteraGram to send reel cards"))
                 return
             mc = None
             before = {}
@@ -11025,7 +11004,7 @@ class InstagramReelsPlugin(BasePlugin):
             except Exception:
                 _CARD[0] = None
             self._nav_call("setHandlers", _Run(self._nav_tap), _Run(lambda: None))
-            self._nav_call("setEnabled", False)  # ZGRAM 13.5.23: native tab in app code
+            self._nav_call("setEnabled", False)  # ZGRAM: native tab in app code
             self._nav_call("setChatBar", bool(self.get_setting("chat_bar", False)))
             self._nav_call("start")
         except Exception:
@@ -11043,137 +11022,18 @@ class InstagramReelsPlugin(BasePlugin):
 
     def _nav_set_enabled(self, value):
         try:
-            self._nav_call("setEnabled", False)  # ZGRAM 13.5.23: native tab in app code
+            self._nav_call("setEnabled", False)  # ZGRAM: native tab in app code
             if value:
                 self._warm_explore()
         except Exception:
             pass
 
-
-    def _provider(self) -> int:
-        # Native app setting (chat settings «اختيار المزود») wins.
-        try:
-            prefs = ApplicationLoader.applicationContext.getSharedPreferences("zgramayu", 0)
-            if prefs.contains("reels_provider"):
-                return 1 if int(prefs.getInt("reels_provider", 0)) == 1 else 0
-        except Exception:
-            pass
-        try:
-            return 1 if int(self.get_setting("provider", 0) or 0) == 1 else 0
-        except Exception:
-            return 0
-
-    def _provider_changed(self, value):
-        try:
-            self.set_setting("provider", 1 if int(value or 0) == 1 else 0)
-        except Exception:
-            pass
-        self._reload_settings()
-
-    def _open_twitter(self, view=None):
-        def show():
-            act = self._activity()
-            if act is None:
-                self._open_web_reels()
-                return
-            try:
-                dens = float(act.getResources().getDisplayMetrics().density)
-            except Exception:
-                dens = 2.0
-            dp = lambda v: int(v * dens)
-            refs = []
-            root = LinearLayout(act)
-            root.setOrientation(LinearLayout.VERTICAL)
-            root.setBackgroundColor(Color.BLACK)
-            bar = LinearLayout(act)
-            bar.setOrientation(LinearLayout.HORIZONTAL)
-            bar.setGravity(Gravity.CENTER_VERTICAL)
-            bar.setPadding(dp(16), dp(24), dp(8), 0)
-            title = TextView(act)
-            title.setText(JavaString("تويتر"))
-            title.setTextColor(Color.WHITE)
-            title.setTextSize(17)
-            title.setTypeface(Typeface.DEFAULT_BOLD)
-            bar.addView(title, LinearLayout.LayoutParams(0, -2, 1.0))
-            wv = WebView(act)
-            back = TextView(act)
-            back.setText(JavaString("\u2190"))
-            back.setTextColor(Color.WHITE)
-            back.setTextSize(20)
-            back.setGravity(Gravity.CENTER)
-            def go_back(v=None):
-                try:
-                    if wv.canGoBack():
-                        wv.goBack()
-                except Exception:
-                    pass
-            c1 = _Click(go_back); refs.append(c1)
-            back.setOnClickListener(c1)
-            bar.addView(back, LinearLayout.LayoutParams(dp(48), dp(48)))
-            close = TextView(act)
-            close.setText(JavaString("\u2715"))
-            close.setTextColor(Color.WHITE)
-            close.setTextSize(20)
-            close.setGravity(Gravity.CENTER)
-            dlg = Dialog(act, THEME_BLACK_NO_TITLE_FULLSCREEN)
-            def do_close(v=None):
-                try:
-                    CookieManager.getInstance().flush()
-                except Exception:
-                    pass
-                try:
-                    dlg.dismiss()
-                except Exception:
-                    pass
-            c2 = _Click(do_close); refs.append(c2)
-            close.setOnClickListener(c2)
-            bar.addView(close, LinearLayout.LayoutParams(dp(48), dp(48)))
-            root.addView(bar, LinearLayout.LayoutParams(-1, -2))
-            st = wv.getSettings()
-            st.setJavaScriptEnabled(True)
-            st.setDomStorageEnabled(True)
-            try:
-                st.setMediaPlaybackRequiresUserGesture(False)
-            except Exception:
-                pass
-            wv.setWebViewClient(WebViewClient())
-            try:
-                cm = CookieManager.getInstance()
-                cm.setAcceptCookie(True)
-                cm.setAcceptThirdPartyCookies(wv, True)
-            except Exception:
-                pass
-            root.addView(wv, LinearLayout.LayoutParams(-1, 0, 1.0))
-            dlg.setContentView(root)
-            def on_dismiss():
-                try:
-                    CookieManager.getInstance().flush()
-                except Exception:
-                    pass
-                try:
-                    wv.stopLoading()
-                    root.removeAllViews()
-                    wv.destroy()
-                except Exception:
-                    pass
-                self._tw_refs = []
-                self._tw_dialog = None
-            d1 = _Dismiss(on_dismiss); refs.append(d1)
-            dlg.setOnDismissListener(d1)
-            self._tw_refs = refs
-            self._tw_dialog = dlg
-            dlg.show()
-            wv.loadUrl("https://x.com/home")
-        run_on_ui_thread(show)
-
     def _nav_tap(self):
         try:
-            if self._provider() == 1:
-                self._open_twitter()
-            else:
-                self._open_explore()
+            self._open_explore()
         except Exception:
             self.log("nav tap failed")
+
 
     def _register_chat_float_hook(self):
         for method in ("createView", "onResume"):
@@ -11301,8 +11161,6 @@ class InstagramReelsPlugin(BasePlugin):
             self.log("Instagram pushed back, pausing background loading for %d s" % wait)
 
     def warm_on_screen(self, rebuilt: bool):
-        if self._provider() == 1:
-            return
         if not self.get_setting("nav_prewarm", True) or not self.sessionid():
             return
         if self._reels_open():
@@ -11320,9 +11178,7 @@ class InstagramReelsPlugin(BasePlugin):
         run_on_ui_thread(lambda: self._warm_explore(), delay=delay) if delay else self._warm_explore()
 
     def _warm_explore(self, force: bool = False):
-        if self._provider() == 1:
-            return
-        if not self.sessionid():  # ZGRAM native tab always on
+        if not self.sessionid():
             return
         now = time.time()
         if now < self._ig_block_until:
@@ -11470,11 +11326,11 @@ class InstagramReelsPlugin(BasePlugin):
     def _on_menu_click(self, context):
         message = context.get("message")
         if message is None:
-            _show_error("معرفناش نقرأ الرسالة")
+            _show_error("Couldn't read the message")
             return
         queue, start = self._build_queue(message)
         if not queue:
-            _show_error("مفيش رابط ريل في الرسالة دي")
+            _show_error("No Instagram reel link in this message")
             return
         self.open_from_card(queue, start)
 
@@ -11687,18 +11543,9 @@ class InstagramReelsPlugin(BasePlugin):
         self._feed_fill_async()
         return out
 
-    def _open_explore(self, view=None, activity=None):
-        if activity is not None:
-            self.__dict__["_zgram_activity"] = activity
-        if self.__dict__.get("_reels_cls") is None:
-            try:
-                self._nav_load()
-                self._reels_init()
-            except Exception:
-                pass
+    def _open_explore(self, view=None):
         if not self.sessionid():
-            # ZGRAM: straight to account login, never an error.
-            self._login_instagram()
+            self._login_instagram(view)
             return
         if self._reels_open():
             return
@@ -11749,39 +11596,6 @@ class InstagramReelsPlugin(BasePlugin):
 
         self.open_player([], 0, loader=self._explore_loader, fetch_first=first, keep_bar=True, use_queue=True)
 
-    def _open_web_reels(self, activity=None):
-        # Never an error: logged in -> Instagram reels web, else login.
-        def show():
-            act = activity or self._activity()
-            if act is None:
-                return
-            url = ("https://www.instagram.com/reels/" if self.sessionid()
-                   else "https://www.instagram.com/accounts/login/")
-            try:
-                dlg = Dialog(act, THEME_BLACK_NO_TITLE_FULLSCREEN)
-                wv = WebView(act)
-                st = wv.getSettings()
-                st.setJavaScriptEnabled(True)
-                st.setDomStorageEnabled(True)
-                try:
-                    st.setMediaPlaybackRequiresUserGesture(False)
-                except Exception:
-                    pass
-                wv.setWebViewClient(WebViewClient())
-                try:
-                    cm = CookieManager.getInstance()
-                    cm.setAcceptCookie(True)
-                    cm.setAcceptThirdPartyCookies(wv, True)
-                except Exception:
-                    pass
-                dlg.setContentView(wv)
-                self.__dict__["_web_reels"] = (dlg, wv)
-                dlg.show()
-                wv.loadUrl(url)
-            except Exception:
-                self.logger.exception("web reels fallback failed")
-        run_on_ui_thread(show)
-
     def _login_instagram(self, view=None):
         def show():
             act = self._activity()
@@ -11793,7 +11607,7 @@ class InstagramReelsPlugin(BasePlugin):
                 IGLoginDialog(self, act, self._on_login_done).show()
             except Exception:
                 self.logger.exception("login dialog failed")
-                self._open_web_reels(act)
+                _show_error("معرفناش نفتح تسجيل الدخول")
 
         run_on_ui_thread(show)
 
@@ -11827,7 +11641,7 @@ class InstagramReelsPlugin(BasePlugin):
             self.resolver.clear()
         except Exception:
             pass
-        _show_success("الجلسة اتشالت")
+        _show_success("Session removed from the plugin")
         self._reload_settings()
 
     def _show_text(self, title: str, text: str):
@@ -11962,7 +11776,7 @@ class InstagramReelsPlugin(BasePlugin):
         out.append("Media item keys seen: %s" % (REPOST_STATS.get("item_keys") or "none yet"))
         out.append(self.net.diag())
         out.append("Sources marked failing now: %s" % (", ".join(k for k in res.health if res._bad(k)) or "none"))
-        self._show_text("ZGRAM reels self-test", "\n".join(out))
+        self._show_text("ReelsGram self-test", "\n".join(out))
 
 
     def _reload_settings(self):
@@ -11998,18 +11812,18 @@ class InstagramReelsPlugin(BasePlugin):
         logged = label.startswith("logged in") or label == "saved"
         rows = [
             Text(
-                text="%s الجلسة: %s" % ("\U0001F7E2" if logged else "\U0001F7E1", label),
-                subtext="أخضر لما تكون مسجل، أصفر لما لأ.",
+                text="%s Session: %s" % ("\U0001F7E2" if logged else "\U0001F7E1", label),
+                subtext="Green when logged in, yellow when not.",
                 icon="msg_contacts",
             ),
             Text(
-                text="تخزين الجلسة: %s" % self._storage_label(),
-                subtext="إزاي الجلسة المحفوظة بتفضل على الفون ده.",
+                text="Session storage: %s" % self._storage_label(),
+                subtext="How the saved Instagram session is kept on this phone.",
                 icon="msg_settings",
             ),
         ]
         try:
-            rows.append(Text(text="الشبكة: %s" % self.net.summary(),
+            rows.append(Text(text="Network: %s" % self.net.summary(),
                              subtext="Requests made by this plugin since Telegram started. No links or cookies.",
                              icon="msg_settings"))
         except Exception:
@@ -12145,7 +11959,7 @@ class InstagramReelsPlugin(BasePlugin):
         self._reload_settings()
 
     _DEFAULT_SETTINGS = {
-        "provider": 0, "feed_source": 0, "report_seen": True, "build_queue": True, "queue_limit": "30",
+        "feed_source": 0, "report_seen": True, "build_queue": True, "queue_limit": "30",
         "start_sound": True, "loop": True, "fill_screen": True, "show_caption": True,
         "video_quality": 0,
         "nav_prewarm": True, "prefetch": True, "prefetch_files": True,
@@ -12207,7 +12021,7 @@ class InstagramReelsPlugin(BasePlugin):
     def _dev_page(self):
         return [
             Text(text=_L("set_session", "Session") + ": " + self._session_label(),
-                 subtext=_L("set_session_sub", "أخضر لما تكون مسجل، أصفر لما لأ."), icon="msg_contacts"),
+                 subtext=_L("set_session_sub", "Green when logged in, yellow when not."), icon="msg_contacts"),
             Text(text=_L("set_session_storage", "Session storage") + ": " + self._storage_label(),
                  subtext=_L("set_session_storage_sub", "How the saved session is kept on this phone."), icon="msg_settings"),
             Text(text=_L("set_network", "Network") + ": " + self.net.summary(),
@@ -12258,7 +12072,7 @@ class InstagramReelsPlugin(BasePlugin):
             from org.telegram.messenger import MessagesController, UserConfig
             frag = get_last_fragment()
             if frag is not None:
-                MessagesController.getInstance(int(UserConfig.selectedAccount)).openByUserName("Z_Sour", frag, 1)
+                MessagesController.getInstance(int(UserConfig.selectedAccount)).openByUserName("rPlugin", frag, 1)
                 return
         except Exception:
             pass
@@ -12287,10 +12101,6 @@ class InstagramReelsPlugin(BasePlugin):
             cache_sub = _L("set_clear_free", "Frees %s now") % self._size_label(int(round(cache_mb)))
 
         rows = [
-            self._section("المزود"),
-            Selector(key="provider", text="اختيار المزود", default=0,
-                     items=["إنستجرام", "تويتر"], icon="msg_list",
-                     on_change=self._provider_changed),
             self._section(_L("hdr_account", "Account")),
             Text(text=_L("set_login", "Log in") if not signed else _L("set_logout", "Log out"),
                  subtext=acct_sub, icon="msg_contacts", accent=not signed, red=signed,
