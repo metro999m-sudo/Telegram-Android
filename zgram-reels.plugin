@@ -12008,7 +12008,6 @@ class InstagramReelsPlugin(BasePlugin):
             self._section("المزود"),
             Selector(key="provider", text="اختيار المزود", default=0,
                      items=["إنستجرام", "تويتر"], icon="msg_list",
-                     subtext="المزود اللي بيفتح من زر الريلز. التبديل بيشتغل من أول فتح جاي.",
                      on_change=self._provider_changed),
             self._section(_L("hdr_account", "Account")),
             Text(text=_L("set_login", "Log in") if not signed else _L("set_logout", "Log out"),
