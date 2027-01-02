@@ -38,7 +38,7 @@ __id__ = "zgram_sounds"
 __name__ = "أصوات ZGRAM"
 __description__ = "ضيف أصواتك وشغّلها في المكالمات الخاصة والجماعية، والطرف التاني هيسمعها من الميكروفون. فيه مكتبة ومتجر أصوات ومجلدات."
 __author__ = "@V_IZO"
-__version__ = "1.4"
+__version__ = "1.5"
 __min_version__ = "13.1.1"
 __icon__ = ""
 __app_version__ = ">=13.1.1"
@@ -3034,6 +3034,40 @@ class CallSoundboard(BasePlugin):
         except Exception as error:
             self._log_error("Could not clear reply state", error)
 
+    def _named_send_path(self, sound):
+        # ZGRAM: the chat must show the sound's name, not the internal
+        # hash-prefixed library path. send_audio derives the document
+        # file_name from the path, so send a copy named after the sound
+        # (kept in a per-sound folder so same-named sounds never clash,
+        # and left in place while the upload reads it).
+        source = str(sound.get("path") or "")
+        try:
+            name = str(sound.get("name") or "").strip()
+            extension = os.path.splitext(source)[1].lower()
+            if extension and name.lower().endswith(extension):
+                name = name[:-len(extension)]
+            name = re.sub(r'[\\/:*?"<>|\x00-\x1f]+', " ", name)
+            name = re.sub(r"\s+", " ", name).strip(" .")[:120].strip(" .") or "صوت"
+            folder = os.path.join(self._folder, ".send",
+                                  os.path.basename(source)[:10] or "sound")
+            os.makedirs(folder, exist_ok=True)
+            target = os.path.join(folder, name + extension)
+            if (not os.path.isfile(target)
+                    or os.path.getsize(target) != os.path.getsize(source)):
+                shutil.copyfile(source, target)
+            # Prune stale send copies (never the one being sent now).
+            cutoff = time.time() - 86400
+            for root, _dirs, files in os.walk(os.path.join(self._folder, ".send")):
+                for entry in files:
+                    stale = os.path.join(root, entry)
+                    if stale != target and os.path.getmtime(stale) < cutoff:
+                        with suppress(OSError):
+                            os.remove(stale)
+            return target
+        except Exception as error:
+            self._log_error("Could not name sound for sending", error)
+            return source
+
     def _send_sound(self, sound):
         dialog_id = getattr(self, "_chat_dialog_id", 0)
         if not dialog_id:
@@ -3049,7 +3083,7 @@ class CallSoundboard(BasePlugin):
                 kwargs["replyToTopMsg"] = top
             if quote is not None:
                 kwargs["replyQuote"] = quote
-            send_audio(int(dialog_id), str(sound.get("path")), **kwargs)
+            send_audio(int(dialog_id), self._named_send_path(sound), **kwargs)
             self._clear_reply_state(fragment, reply, top)
             self._toast("اتبعت كردّ في الشات" if reply is not None else "اتبعت في الشات")
             self._close_board()
