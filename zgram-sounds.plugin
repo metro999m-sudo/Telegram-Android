@@ -2911,9 +2911,34 @@ class CallSoundboard(BasePlugin):
 
     def _menu_click(self, menu_context):
         fragment = menu_context.get("fragment") if isinstance(menu_context, dict) else None
+        # ZGRAM: opened inside a chat -> sounds can be sent into it.
+        self._chat_dialog_id = 0
+        try:
+            if fragment is not None:
+                self._chat_dialog_id = int(fragment.getDialogId())
+        except Exception:
+            self._chat_dialog_id = 0
+        self._in_chat = bool(self._chat_dialog_id)
         self._show_board(fragment)
 
+    def _send_sound(self, sound):
+        dialog_id = getattr(self, "_chat_dialog_id", 0)
+        if not dialog_id:
+            self._toast("افتح الأصوات من جوه الشات عشان تبعت")
+            return
+        try:
+            from client_utils import send_audio
+            send_audio(int(dialog_id), str(sound.get("path")))
+            self._toast("اتبعت في الشات")
+            self._close_board()
+        except Exception as error:
+            self._log_error("Could not send sound to chat", error)
+            self._toast("معرفناش نبعت الصوت في الشات ده")
+
     def _show_board(self, source=None, preview=None, group_root=None):
+        if group_root is not None or preview is not None:
+            self._in_chat = False
+            self._chat_dialog_id = 0
         try:
             self._close_board()
             self._preview = preview is not None
@@ -3372,6 +3397,24 @@ class CallSoundboard(BasePlugin):
             hint.setTextSize(11)
             hint.setTextColor(muted)
             labels.addView(hint)
+
+            if getattr(self, "_in_chat", False) and getattr(self, "_chat_dialog_id", 0):
+                send_btn = TextView(activity)
+                send_btn.setText("إرسال")
+                send_btn.setTextSize(12)
+                send_btn.setTypeface(None, Typeface.BOLD)
+                send_btn.setTextColor(inverse)
+                send_btn.setGravity(Gravity.CENTER)
+                send_btn.setPadding(dp(12), dp(7), dp(12), dp(7))
+                send_bg = GradientDrawable()
+                send_bg.setColor(accent)
+                send_bg.setCornerRadius(dp(999))
+                send_btn.setBackground(send_bg)
+                send_params = LinearLayout.LayoutParams(-2, -2)
+                send_params.setMargins(dp(4), 0, dp(8), 0)
+                row.addView(send_btn, send_params)
+                send_btn.setOnClickListener(
+                    OnClickListener(lambda view, sound=item: self._send_sound(sound)))
 
             play = _icon(activity, "play", 18, inverse)
             play.setContentDescription(_t("play_hint"))
