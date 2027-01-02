@@ -89,7 +89,7 @@ __name__ = "ريلز ZGRAM"
 __description__ = "ريلز انستجرام جوه ZGRAM: اتفرج وقلّب وعلّق بحسابك وشارك الريلز في الشاتات."
 AUTHOR = "@V_IZO"
 __author__ = "@V_IZO"
-__version__ = "1.2"
+__version__ = "1.3"
 __icon__ = ""
 
 
@@ -9402,6 +9402,70 @@ class IGLoginDialog:
             pass
 
 
+
+class _ChatFloatHook(MethodHook):
+    """ZGRAM: floating reels button inside chats (chat_bar setting)."""
+
+    def __init__(self, plugin):
+        self.plugin = plugin
+
+    def after_hooked_method(self, param):
+        try:
+            root = None
+            try:
+                root = param.getResult()
+            except Exception:
+                root = None
+            if root is None:
+                frag = param.thisObject
+                root = frag.getFragmentView() if frag is not None else None
+            if root is not None:
+                self.plugin._chat_float_attach(root)
+        except Exception:
+            pass
+
+
+class _ChatFloatDrag(dynamic_proxy(View.OnTouchListener)):
+    def __init__(self, plugin, root):
+        super().__init__()
+        self.plugin, self.root = plugin, root
+        self.dragging = False
+        self.down_x = self.down_y = self.start_x = self.start_y = 0.0
+
+    def onTouch(self, view, event):
+        try:
+            action = int(event.getActionMasked())
+            if action == 0:
+                self.down_x, self.down_y = float(event.getRawX()), float(event.getRawY())
+                self.start_x, self.start_y = float(view.getX()), float(view.getY())
+                self.dragging = False
+                return True
+            if action in (1, 2):
+                dx = float(event.getRawX()) - self.down_x
+                dy = float(event.getRawY()) - self.down_y
+                if not self.dragging and dx * dx + dy * dy > 64:
+                    self.dragging = True
+                    parent = view.getParent()
+                    if parent is not None:
+                        parent.requestDisallowInterceptTouchEvent(True)
+                if self.dragging:
+                    width = max(0, self.root.getWidth() - view.getWidth())
+                    height = max(0, self.root.getHeight() - view.getHeight())
+                    x = max(0.0, min(float(width), self.start_x + dx))
+                    y = max(0.0, min(float(height), self.start_y + dy))
+                    view.setX(x)
+                    view.setY(y)
+                    if action == 1 and width and height:
+                        self.plugin.set_setting("chat_float_pos",
+                                                json.dumps([x / width, y / height]))
+                elif action == 1:
+                    view.performClick()
+                return True
+            return action == 3
+        except Exception:
+            return False
+
+
 class InstagramReelsPlugin(BasePlugin):
 
     def on_plugin_load(self):
@@ -9445,6 +9509,9 @@ class InstagramReelsPlugin(BasePlugin):
         if self.get_setting("intercept_links", False):
             self._register_link_hook()
         self._register_card_hooks()
+        self._chat_float_views = []
+        self._chat_float_refs = []
+        self._register_chat_float_hook()
         self._nav_cls = None
         self._nav_load()
         self._reels_init()
@@ -9455,6 +9522,10 @@ class InstagramReelsPlugin(BasePlugin):
         lc = self.__dict__.get("lc")
         if lc is not None:
             lc.begin()
+        try:
+            self._chat_float_remove()
+        except Exception:
+            pass
         try:
             self._nav_call("stop")
         except Exception:
@@ -11104,6 +11175,120 @@ class InstagramReelsPlugin(BasePlugin):
         except Exception:
             self.log("nav tap failed")
 
+    def _register_chat_float_hook(self):
+        for method in ("createView", "onResume"):
+            try:
+                handles = self.hook_all_methods(
+                    find_class("org.telegram.ui.ChatActivity"), method,
+                    _ChatFloatHook(self))
+                if handles:
+                    self._hooks.extend(handles if isinstance(handles, list) else [handles])
+            except Exception:
+                self.logger.exception("chat float hook failed: %s" % method)
+
+    def _chat_float_changed(self, value):
+        on = bool(value)
+        try:
+            self._nav_call("setChatBar", on)
+        except Exception:
+            pass
+        if not on:
+            run_on_ui_thread(self._chat_float_remove)
+            return
+        try:
+            frag = get_last_fragment()
+            if frag is not None and str(frag.getClass().getName()).endswith("ChatActivity"):
+                self._chat_float_attach(frag.getFragmentView())
+        except Exception:
+            pass
+
+    def _chat_float_remove(self):
+        for btn in list(getattr(self, "_chat_float_views", [])):
+            try:
+                parent = btn.getParent()
+                if parent is not None:
+                    parent.removeView(btn)
+            except Exception:
+                pass
+        self._chat_float_views = []
+        self._chat_float_refs = []
+
+    def _chat_float_attach(self, root):
+        if root is None:
+            return
+        try:
+            if not bool(self.get_setting("chat_bar", False)):
+                return
+        except Exception:
+            return
+        run_on_ui_thread(lambda: self._chat_float_attach_ui(root))
+
+    def _chat_float_attach_ui(self, root):
+        try:
+            if not bool(self.get_setting("chat_bar", False)):
+                return
+            existing = root.findViewWithTag("zgram.reels.float")
+            if existing is not None:
+                existing.bringToFront()
+                return
+            ctx = root.getContext()
+            density = float(ctx.getResources().getDisplayMetrics().density)
+            def dp(v):
+                return int(round(v * density))
+            btn = ImageView(ctx)
+            size = dp(52)
+            bmp = Bitmap.createBitmap(jint(size), jint(size), Bitmap.Config.ARGB_8888)
+            canvas = Canvas(bmp)
+            paint = Paint(Paint.ANTI_ALIAS_FLAG)
+            paint.setColor(Color.WHITE)
+            paint.setStyle(Paint.Style.STROKE)
+            paint.setStrokeWidth(jfloat(dp(2)))
+            inset = float(dp(14))
+            canvas.drawRoundRect(RectF(jfloat(inset), jfloat(inset),
+                                       jfloat(size - inset), jfloat(size - inset)),
+                                 jfloat(dp(7)), jfloat(dp(7)), paint)
+            canvas.drawCircle(jfloat(size / 2.0), jfloat(size / 2.0), jfloat(dp(6)), paint)
+            paint.setStyle(Paint.Style.FILL)
+            canvas.drawCircle(jfloat(size - inset - dp(4)), jfloat(inset + dp(4)),
+                              jfloat(dp(2)), paint)
+            btn.setImageBitmap(bmp)
+            btn.setScaleType(ImageView.ScaleType.CENTER)
+            bg = GradientDrawable()
+            bg.setShape(GradientDrawable.OVAL)
+            bg.setColor(Color.argb(235, 18, 18, 18))
+            bg.setStroke(dp(1), Color.argb(90, 255, 255, 255))
+            btn.setBackground(bg)
+            btn.setTag("zgram.reels.float")
+            btn.setContentDescription("ريلز ZGRAM")
+            btn.setClickable(True)
+            click = _Click(lambda: self._nav_tap())
+            drag = _ChatFloatDrag(self, root)
+            btn.setOnClickListener(click)
+            btn.setOnTouchListener(drag)
+            params = FrameLayout.LayoutParams(size, size, Gravity.BOTTOM | Gravity.END)
+            params.setMargins(0, 0, dp(16), dp(104))
+            root.addView(btn, params)
+            btn.setElevation(jfloat(dp(10)))
+            btn.bringToFront()
+            self._chat_float_views = [b for b in self._chat_float_views
+                                      if b.isAttachedToWindow()]
+            self._chat_float_views.append(btn)
+            self._chat_float_refs.append((click, drag))
+            def restore():
+                try:
+                    saved = json.loads(str(self.get_setting("chat_float_pos", "null")))
+                    if isinstance(saved, list) and len(saved) == 2 and btn.isAttachedToWindow():
+                        x = max(0.0, min(1.0, float(saved[0])))
+                        y = max(0.0, min(1.0, float(saved[1])))
+                        btn.setX(jfloat(x * max(0, root.getWidth() - btn.getWidth())))
+                        btn.setY(jfloat(y * max(0, root.getHeight() - btn.getHeight())))
+                except Exception:
+                    pass
+            run_on_ui_thread(restore, delay=120)
+        except Exception:
+            self.logger.exception("chat float attach failed")
+
+
 
     def _note_ig_error(self, msg: str):
         low = str(msg).lower()
@@ -12010,7 +12195,7 @@ class InstagramReelsPlugin(BasePlugin):
         return [
             Switch(key="chat_bar", text=_L("set_chat_bar", "Thread line beside cards"), default=False,
                    subtext=_L("set_chat_bar_sub", "A thin line down the card and its replies. Only you see it."),
-                   icon="msg_reply", on_change=lambda v: self._nav_call("setChatBar", bool(v))),
+                   icon="msg_reply", on_change=lambda v: self._chat_float_changed(v)),
             Switch(key="menu_all", text=_L("set_menu_all", "Menu item on every message"), default=False,
                    subtext=_L("set_menu_all_sub", "Use it if \"Open as Reels\" is missing. Reload the plugin after."),
                    icon="msg_settings"),

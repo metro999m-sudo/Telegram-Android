@@ -38,7 +38,7 @@ __id__ = "zgram_sounds"
 __name__ = "أصوات ZGRAM"
 __description__ = "ضيف أصواتك وشغّلها في المكالمات الخاصة والجماعية، والطرف التاني هيسمعها من الميكروفون. فيه مكتبة ومتجر أصوات ومجلدات."
 __author__ = "@V_IZO"
-__version__ = "1.2"
+__version__ = "1.3"
 __min_version__ = "13.1.1"
 __icon__ = ""
 __app_version__ = ">=13.1.1"
@@ -2929,14 +2929,45 @@ class CallSoundboard(BasePlugin):
         self.set_setting("sounds", json.dumps(sounds, ensure_ascii=False))
 
     def _menu_click(self, menu_context):
-        fragment = menu_context.get("fragment") if isinstance(menu_context, dict) else None
-        # ZGRAM: opened inside a chat -> sounds can be sent into it.
+        def _ctx(key):
+            try:
+                if isinstance(menu_context, dict):
+                    return menu_context.get(key)
+                getter = getattr(menu_context, "get", None)
+                return getter(key) if getter is not None else None
+            except Exception:
+                return None
+        fragment = _ctx("fragment")
+        # ZGRAM: opened inside a chat -> every sound row gets «إرسال».
         self._chat_dialog_id = 0
-        try:
-            if fragment is not None:
+        for key in ("dialog_id", "dialogId", "chat_id", "chatId", "userId"):
+            try:
+                value = _ctx(key)
+                if value:
+                    self._chat_dialog_id = int(value)
+                    break
+            except Exception:
+                continue
+        if not self._chat_dialog_id and fragment is not None:
+            try:
                 self._chat_dialog_id = int(fragment.getDialogId())
-        except Exception:
-            self._chat_dialog_id = 0
+            except Exception:
+                self._chat_dialog_id = 0
+        if not self._chat_dialog_id and fragment is not None:
+            try:
+                args = fragment.getArguments()
+                if args is not None:
+                    self._chat_dialog_id = int(args.getLong("dialog_id", 0))
+            except Exception:
+                self._chat_dialog_id = 0
+        # chatId/userId are peer ids, not dialog ids: normalize sign.
+        chat = _ctx("chat")
+        if chat is not None and self._chat_dialog_id > 0:
+            try:
+                if int(chat.id) == self._chat_dialog_id:
+                    self._chat_dialog_id = -self._chat_dialog_id
+            except Exception:
+                pass
         self._in_chat = bool(self._chat_dialog_id)
         self._show_board(fragment)
 
@@ -3420,11 +3451,11 @@ class CallSoundboard(BasePlugin):
             if getattr(self, "_in_chat", False) and getattr(self, "_chat_dialog_id", 0):
                 send_btn = TextView(activity)
                 send_btn.setText("إرسال")
-                send_btn.setTextSize(12)
+                send_btn.setTextSize(13)
                 send_btn.setTypeface(None, Typeface.BOLD)
                 send_btn.setTextColor(inverse)
                 send_btn.setGravity(Gravity.CENTER)
-                send_btn.setPadding(dp(12), dp(7), dp(12), dp(7))
+                send_btn.setPadding(dp(16), dp(9), dp(16), dp(9))
                 send_bg = GradientDrawable()
                 send_bg.setColor(accent)
                 send_bg.setCornerRadius(dp(999))
